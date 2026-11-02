@@ -19,6 +19,10 @@ import { Step02App } from './steps/Step02App'
 import { Step03Egg } from './steps/Step03Egg'
 import { Step04Job } from './steps/Step04Job'
 import { Step05Name } from './steps/Step05Name'
+import { Step06Personality } from './steps/Step06Personality'
+import { Step07Look } from './steps/Step07Look'
+import { Step08About } from './steps/Step08About'
+import { Step09Meet } from './steps/Step09Meet'
 
 export interface StepProps {
   /** Dispatches `complete` for the current step. */
@@ -31,11 +35,11 @@ export const STEPS: Record<StepNumber, ComponentType<StepProps>> = {
   3: Step03Egg,
   4: Step04Job,
   5: Step05Name,
-  // TEMPORARY: Tasks 8 and 9 replace these placeholders one by one.
-  6: ComingNext,
-  7: ComingNext,
-  8: ComingNext,
-  9: ComingNext,
+  6: Step06Personality,
+  7: Step07Look,
+  8: Step08About,
+  9: Step09Meet,
+  // TEMPORARY: Task 9 replaces these placeholders.
   10: ComingNext,
   11: ComingNext,
 }

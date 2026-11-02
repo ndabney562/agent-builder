@@ -351,11 +351,11 @@ describe('step 5', () => {
   })
 })
 
-describe('placeholder steps 6-11', () => {
+describe('placeholder steps 10-11', () => {
   beforeEach(() => localStorage.clear())
 
-  it('step 6 shows the temporary Coming next placeholder', () => {
-    renderAt({ ...atStep5, step: 6, furthestStep: 6, name: 'Juno' })
+  it('step 10 shows the temporary Coming next placeholder', () => {
+    renderAt({ ...atStep5, step: 10, furthestStep: 10, name: 'Juno' })
     expect(screen.getByRole('heading', { name: 'Coming next' })).toBeInTheDocument()
   })
 })

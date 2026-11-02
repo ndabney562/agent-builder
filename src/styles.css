@@ -252,3 +252,48 @@ body { background: var(--paper); overflow-wrap: anywhere; }
     transition: none !important;
   }
 }
+
+/* Steps 6-9 */
+.slider-list { display: flex; flex-direction: column; gap: 20px; margin-bottom: 20px; }
+.slider-row { display: flex; flex-direction: column; gap: 6px; }
+.slider { width: 100%; min-height: 44px; accent-color: var(--accent); }
+.slider-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.92rem; }
+
+.pick-group { border: 0; padding: 0; margin: 0 0 16px; min-width: 0; }
+.pick-group legend { padding: 0; margin-bottom: 6px; }
+.pick-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  cursor: pointer;
+}
+.pick-option:has(input:checked) { border-color: var(--accent); background: var(--soft); }
+.pick-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pick-option input { width: 20px; height: 20px; accent-color: var(--accent); }
+.color-input { width: 100%; min-height: 48px; padding: 2px; border: 2px solid var(--line); border-radius: 12px; background: var(--card); }
+
+.about-form { display: flex; flex-direction: column; gap: 14px; }
+.about-field { display: flex; flex-direction: column; gap: 6px; }
+.text-area { padding: 10px 12px; resize: vertical; }
+.privacy-note { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: 0.92rem; overflow-wrap: anywhere; }
+.btn-link {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.btn-secondary { background: var(--card); color: var(--ink); border: 2px solid var(--line); }
+
+.summary-list { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+.dropped-note { margin-bottom: 16px; padding: 10px 12px; border-radius: 12px; background: var(--soft); }
+.dropped-note p { margin: 0 0 6px; font-weight: 600; }
+.dropped-note ul { margin: 0 0 10px; padding-left: 20px; }
