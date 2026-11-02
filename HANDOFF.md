@@ -13,9 +13,10 @@
   - 2026-11-02: Task 6 done. Placeholder layered SVG creature (blob/robot × 5 stages), traits as CSS vars, live text description, error-boundary fallback, `renderPng`. Review fix: eye-scale now inline so the PNG export matches the preview.
   - 2026-11-02: Task 7 done. Flow shell (progress, Back, tips, stage-up pop, live creature description) and steps 1–5. Phone back button walks down steps and never leaves the site mid-flow, including after a reload. Steps 6–11 are temporary placeholders.
   - 2026-11-02: Task 8 done. Steps 6–9: personality sliders, look pickers + color, optional about-you + never-do with privacy note, review card with plain-English summary and a "didn't fit" list.
+  - 2026-11-02: Task 9 done. Steps 10–11: copy instructions/first message (with tap-and-hold fallback), 512×512 picture download (iPhone: press-and-hold overlay), copy-everything backup, "Looks different?" path, feedback, start over and erase. How-to images are placeholders.
 - **In progress:** Build session, Tasks 1–10 then Task 12 Step 1. Skipping Task 11 (Codex) and Task 13 (art).
-- **Next step (exact):** [Assigned: Claude Code, `claude` CLI] on `feat/v1-build`, run plan Task 9 (take-it-home export + first chat, steps 10–11) with subagent-driven development.
+- **Next step (exact):** [Assigned: Claude Code, `claude` CLI] on `feat/v1-build`, run plan Task 10 (PWA, full-flow phone tests, accessibility) with subagent-driven development.
 - **Blockers:** Task 13 (final art) waits on ChatGPT concept sheets and Noah's pick.
-- **Last test result:** `npm run test:all` pass after Task 8 (Vitest all pass, Playwright 10/10, `tsc -b` clean).
-- **Last commit hash:** `66693b5` (Task 8).
+- **Last test result:** `npm run test:all` pass after Task 9 (Vitest 542/542, Playwright 14 passed + 2 project-skipped, `tsc -b` clean).
+- **Last commit hash:** `0c04b12` (Task 9).
 - **Model + timestamp:** Claude Opus 5.5, 2026-11-02 EST.
