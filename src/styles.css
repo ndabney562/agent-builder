@@ -6,3 +6,36 @@
 body {
   margin: 0;
 }
+
+/* Creature */
+.creature {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+}
+.creature-bob {
+  animation: creature-bounce var(--bounce-duration, 1.4s) ease-in-out infinite;
+}
+.creature-eyes {
+  transform: scaleY(var(--eye-scale, 1));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.creature-glow {
+  animation: creature-glow 2.4s ease-in-out infinite;
+}
+@keyframes creature-bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+@keyframes creature-glow {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .creature, .creature * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

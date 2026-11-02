@@ -1,0 +1,108 @@
+import { useId, type CSSProperties, type ReactNode } from 'react'
+import { NAME_MAX } from '../core/constants'
+import { cleanText } from '../core/clean'
+import type { Setup, Stage } from '../core/types'
+import { describeCreature } from './describe'
+import {
+  ACCESSORIES, Arms, BADGE, BodyShape, Bubble, BROWS, ClosedEyes, Egg, EYES, HEADS, MOUTHS,
+  PATTERNS, PROPS, Sparkle, SPARKLE_SPOTS, TAILS,
+} from './parts'
+import { GROUND, POSES, type Anchor, type Pose } from './poses'
+
+const ORDER: Stage[] = ['egg', 'hatchling', 'sprout', 'kid', 'grown', 'ready']
+const atLeast = (stage: Stage, min: Stage) => ORDER.indexOf(stage) >= ORDER.indexOf(min)
+
+const BOUNCE = { playful: '0.8s', middle: '1.4s', serious: '2.4s' } as const
+const EYE_SCALE = { playful: 1.15, middle: 1, serious: 0.8 } as const
+const BUBBLE_SCALE = { brief: 0.7, middle: 1, detailed: 1.3 } as const
+
+function At({ pose, anchor, layer, children }: { pose: Pose; anchor: Anchor; layer: string; children: ReactNode }) {
+  const a = pose.anchors[anchor]
+  return (
+    <g data-layer={layer} transform={`translate(${a.x} ${a.y}) scale(${a.scale})`}>{children}</g>
+  )
+}
+
+export function Creature({ setup, stage, id }: { setup: Setup; stage?: Stage; id?: string }) {
+  const uid = useId()
+  const st = stage ?? setup.stage
+  const body = setup.body ?? 'blob'
+  const { look, personality } = setup
+  const clipId = `${id ?? uid}-clip`.replace(/:/g, '')
+  const label = describeCreature(setup, st)
+  const style = {
+    '--bounce-duration': BOUNCE[personality.tone],
+    '--eye-scale': String(EYE_SCALE[personality.tone]),
+    '--bubble-scale': String(BUBBLE_SCALE[personality.length]),
+  } as CSSProperties
+  const root = { id, className: 'creature', viewBox: '0 0 512 512', role: 'img', 'aria-label': label, 'data-stage': st, style } as const
+
+  if (st === 'egg') {
+    return (
+      <svg {...root} xmlns="http://www.w3.org/2000/svg">
+        <g className="creature-bob" data-layer="body"><Egg body={body} /></g>
+      </svg>
+    )
+  }
+
+  const pose = POSES[body][st]
+  const name = cleanText(setup.name, NAME_MAX)
+  const job = setup.job
+  const answers = job ? Object.values(setup.about[job] ?? {}).filter((v) => v.trim() !== '').length : 0
+  const sparkles = atLeast(st, 'grown') ? Math.min(answers, 6) : 0
+  const Tail = TAILS[look.tail]
+  const Pattern = PATTERNS[look.pattern]
+  const Eyes = EYES[look.eyes]
+  const Brows = BROWS[personality.directness]
+  const Mouth = MOUTHS[personality.directness]
+  const Head = HEADS[look.head]
+  const Accessory = ACCESSORIES[look.accessory]
+  const Prop = job ? PROPS[job] : null
+  const bodyTransform = `translate(${GROUND[0]} ${GROUND[1]}) scale(${pose.size}) translate(${-GROUND[0]} ${-GROUND[1]})`
+  const nameW = Math.max(70, name.length * 13 + 24)
+
+  return (
+    <svg {...root} xmlns="http://www.w3.org/2000/svg">
+      <g className="creature-bob">
+        {atLeast(st, 'ready') && (
+          <g data-layer="glow">
+            <ellipse cx="256" cy="330" rx="190" ry="190" fill="#ffe27a" opacity="0.35" className="creature-glow" />
+          </g>
+        )}
+        <At pose={pose} anchor="tail" layer="tail"><Tail color={look.color} /></At>
+        <g data-layer="body" transform={bodyTransform}>
+          <BodyShape body={body} color={look.color} clipId={clipId} />
+          <g data-layer="pattern" clipPath={`url(#${clipId})`}><Pattern /></g>
+          {pose.arms && <g data-layer="arms"><Arms body={body} color={look.color} /></g>}
+        </g>
+        <At pose={pose} anchor="eyes" layer="eyes">
+          <g className="creature-eyes">{pose.eyesOpen ? <Eyes /> : <ClosedEyes />}</g>
+        </At>
+        {atLeast(st, 'kid') && <At pose={pose} anchor="brows" layer="brows"><Brows /></At>}
+        {atLeast(st, 'kid') && <At pose={pose} anchor="mouth" layer="mouth"><Mouth /></At>}
+        <At pose={pose} anchor="head" layer="head"><Head color={look.color} /></At>
+        <At pose={pose} anchor="accessory" layer="accessory"><Accessory /></At>
+        {Prop && atLeast(st, 'sprout') && <At pose={pose} anchor="prop" layer="prop"><Prop /></At>}
+        {atLeast(st, 'ready') && <At pose={pose} anchor="badge" layer="badge"><BADGE /></At>}
+        {name && atLeast(st, 'kid') && (
+          <At pose={pose} anchor="nameTag" layer="nameTag">
+            <rect x={-nameW / 2} y="-18" width={nameW} height="36" rx="10" fill="#fff" stroke="#2b2b3a" strokeWidth="4" />
+            <text y="8" textAnchor="middle" fontSize="22" fontWeight="700" fill="#2b2b3a" fontFamily="system-ui, sans-serif">{name}</text>
+          </At>
+        )}
+        {atLeast(st, 'kid') && (
+          <At pose={pose} anchor="bubble" layer="bubble">
+            <g className="creature-bubble" style={{ transform: 'scale(var(--bubble-scale))', transformOrigin: '-30px 46px' }}><Bubble /></g>
+          </At>
+        )}
+        {sparkles > 0 && (
+          <g data-layer="sparkles">
+            {SPARKLE_SPOTS.slice(0, sparkles).map(([x, y], i) => (
+              <g key={i} data-sparkle="" transform={`translate(${x} ${y})`}><Sparkle /></g>
+            ))}
+          </g>
+        )}
+      </g>
+    </svg>
+  )
+}

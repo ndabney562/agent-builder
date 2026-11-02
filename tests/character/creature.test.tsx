@@ -1,0 +1,51 @@
+import { render, screen } from '@testing-library/react'
+import { describe, expect, it, vi } from 'vitest'
+import { Creature } from '../../src/character/Creature'
+import { CreatureBoundary } from '../../src/character/CreatureBoundary'
+import { makeSetup } from '../helpers/makeSetup'
+
+describe('Creature', () => {
+  it('has no name tag at hatchling', () => {
+    const { container } = render(<Creature setup={makeSetup()} stage="hatchling" />)
+    expect(container.querySelector('[data-layer="nameTag"]')).toBeNull()
+  })
+  it('shows the cleaned name at kid', () => {
+    const { container } = render(<Creature setup={makeSetup({ name: '  Ju{no} ' })} stage="kid" />)
+    const tags = container.querySelectorAll('[data-layer="nameTag"]')
+    expect(tags).toHaveLength(1)
+    expect(tags[0].textContent).toBe('Ju(no)')
+  })
+  it('sets traits and accessibility attributes', () => {
+    const s = makeSetup({ personality: { tone: 'playful', length: 'detailed', directness: 'blunt' } })
+    const { container } = render(<Creature setup={s} />)
+    const svg = container.querySelector('svg')!
+    expect(svg).toHaveClass('creature')
+    expect(svg).toHaveAttribute('data-stage', 'grown')
+    expect(svg).toHaveAttribute('role', 'img')
+    expect(svg.style.getPropertyValue('--bounce-duration')).toBe('0.8s')
+    expect(svg.style.getPropertyValue('--eye-scale')).toBe('1.15')
+    expect(svg.style.getPropertyValue('--bubble-scale')).toBe('1.3')
+  })
+  it('renders sparkles per answer and a glow at ready', () => {
+    const s = makeSetup({ about: { 'meal-planner': { a: 'x', b: 'y', c: '' } } })
+    const { container } = render(<Creature setup={s} stage="ready" />)
+    expect(container.querySelectorAll('[data-sparkle]')).toHaveLength(2)
+    expect(container.querySelector('[data-layer="glow"]')).not.toBeNull()
+  })
+})
+
+describe('CreatureBoundary', () => {
+  it('falls back to a static image', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const Bomb = () => {
+      throw new Error('boom')
+    }
+    render(
+      <CreatureBoundary body="robot">
+        <Bomb />
+      </CreatureBoundary>,
+    )
+    const img = screen.getByAltText('Your creature (simple picture)')
+    expect(img).toHaveAttribute('src', '/fallback/robot.svg')
+  })
+})
