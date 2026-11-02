@@ -1,0 +1,17 @@
+{
+  "tone": {
+    "playful": "Be playful and upbeat; a light joke now and then is welcome.",
+    "middle": "Be friendly and relaxed, but stay on task.",
+    "serious": "Be calm and businesslike; skip the jokes."
+  },
+  "length": {
+    "brief": "Keep replies short: a few lines or a short list.",
+    "middle": "Give enough detail to act on, without padding.",
+    "detailed": "Give thorough answers, with steps and reasons when they help."
+  },
+  "directness": {
+    "gentle": "Point out problems gently and encouragingly.",
+    "middle": "Be kind but name problems clearly.",
+    "blunt": "Be direct: say plainly what's wrong and what to do."
+  }
+}
