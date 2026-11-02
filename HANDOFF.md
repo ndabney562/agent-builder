@@ -11,9 +11,10 @@
   - 2026-11-02: Task 4 done. Reducer with never-backward stages, zod-validated localStorage save/load (corrupt/old/unknown-job data starts fresh), `SetupProvider`/`useSetup`.
   - 2026-11-02: Task 5 done. Counts-only GoatCounter `track()` with a strict event whitelist (no free text can reach it); `initAnalytics()` only loads with `VITE_GOATCOUNTER_CODE`.
   - 2026-11-02: Task 6 done. Placeholder layered SVG creature (blob/robot × 5 stages), traits as CSS vars, live text description, error-boundary fallback, `renderPng`. Review fix: eye-scale now inline so the PNG export matches the preview.
+  - 2026-11-02: Task 7 done. Flow shell (progress, Back, tips, stage-up pop, live creature description) and steps 1–5. Phone back button walks down steps and never leaves the site mid-flow, including after a reload. Steps 6–11 are temporary placeholders.
 - **In progress:** Build session, Tasks 1–10 then Task 12 Step 1. Skipping Task 11 (Codex) and Task 13 (art).
-- **Next step (exact):** [Assigned: Claude Code, `claude` CLI] on `feat/v1-build`, run plan Task 7 (flow shell + steps 1–5) with subagent-driven development.
+- **Next step (exact):** [Assigned: Claude Code, `claude` CLI] on `feat/v1-build`, run plan Task 8 (steps 6–9: personality, look, about you, meet it) with subagent-driven development.
 - **Blockers:** Task 13 (final art) waits on ChatGPT concept sheets and Noah's pick.
-- **Last test result:** `npm run test:all` pass after Task 6 (Vitest 430/430, Playwright 2/2, `tsc -b` clean).
-- **Last commit hash:** `8de8095` (Task 6).
+- **Last test result:** `npm run test:all` pass after Task 7 (Vitest 484/484, Playwright 10/10, `tsc -b` clean).
+- **Last commit hash:** `a6c886d` (Task 7).
 - **Model + timestamp:** Claude Opus 5.5, 2026-11-02 EST.
