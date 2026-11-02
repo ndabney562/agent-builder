@@ -34,6 +34,22 @@ describe('Creature', () => {
   })
 })
 
+describe('Creature layers', () => {
+  it('puts the eye scale inline so exports keep it', () => {
+    const { container } = render(<Creature setup={makeSetup()} />)
+    const eyes = container.querySelector('.creature-eyes') as SVGElement
+    expect(eyes.style.transform).toBe('scaleY(var(--eye-scale))')
+    expect(eyes.style.transformOrigin).toBe('center')
+  })
+  it('orders layers back to front at ready', () => {
+    const { container } = render(<Creature setup={makeSetup()} stage="ready" />)
+    const layers = [...container.querySelector('.creature-bob')!.children].map((c) => c.getAttribute('data-layer'))
+    expect(layers).toEqual([
+      'glow', 'tail', 'body', 'eyes', 'brows', 'mouth', 'head', 'arms', 'accessory', 'prop', 'badge', 'nameTag', 'bubble',
+    ])
+  })
+})
+
 describe('CreatureBoundary', () => {
   it('falls back to a static image', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})

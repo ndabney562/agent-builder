@@ -33,11 +33,11 @@ export function describeCreature(setup: Setup, stage: Stage): string {
   const body = setup.body ?? 'blob'
   if (stage === 'egg') return setup.body ? `A ${body} egg, waiting to hatch.` : 'An egg, waiting to hatch.'
   const color = colorName(setup.look.color)
-  if (stage === 'hatchling') return `A small ${color} ${body} with its eyes closed.`
-
-  const parts = [EYES[setup.look.eyes], HEADS[setup.look.head], TAILS[setup.look.tail]].filter(Boolean)
+  const hatchling = stage === 'hatchling'
+  const eyes = hatchling ? 'its eyes closed' : EYES[setup.look.eyes]
+  const parts = [eyes, HEADS[setup.look.head], TAILS[setup.look.tail]].filter(Boolean)
   const acc = ACCESSORIES[setup.look.accessory]
-  const sentences = [`A ${color} ${body} with ${joinList(parts)}${acc ? `, wearing ${acc}` : ''}.`]
+  const sentences = [`A ${hatchling ? 'small ' : ''}${color} ${body} with ${joinList(parts)}${acc ? `, wearing ${acc}` : ''}.`]
   const pattern = PATTERNS[setup.look.pattern]
   if (pattern) sentences.push(pattern)
   if (setup.job && atLeast(stage, 'sprout')) sentences.push(`It holds ${JOBS[setup.job].prop}.`)

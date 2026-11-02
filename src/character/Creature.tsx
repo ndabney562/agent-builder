@@ -73,14 +73,16 @@ export function Creature({ setup, stage, id }: { setup: Setup; stage?: Stage; id
         <g data-layer="body" transform={bodyTransform}>
           <BodyShape body={body} color={look.color} clipId={clipId} />
           <g data-layer="pattern" clipPath={`url(#${clipId})`}><Pattern /></g>
-          {pose.arms && <g data-layer="arms"><Arms body={body} color={look.color} /></g>}
         </g>
         <At pose={pose} anchor="eyes" layer="eyes">
-          <g className="creature-eyes">{pose.eyesOpen ? <Eyes /> : <ClosedEyes />}</g>
+          <g className="creature-eyes" style={{ transform: 'scaleY(var(--eye-scale))', transformBox: 'fill-box', transformOrigin: 'center' }}>{pose.eyesOpen ? <Eyes /> : <ClosedEyes />}</g>
         </At>
         {atLeast(st, 'kid') && <At pose={pose} anchor="brows" layer="brows"><Brows /></At>}
         {atLeast(st, 'kid') && <At pose={pose} anchor="mouth" layer="mouth"><Mouth /></At>}
         <At pose={pose} anchor="head" layer="head"><Head color={look.color} /></At>
+        {pose.arms && (
+          <g data-layer="arms" transform={bodyTransform}><Arms body={body} color={look.color} /></g>
+        )}
         <At pose={pose} anchor="accessory" layer="accessory"><Accessory /></At>
         {Prop && atLeast(st, 'sprout') && <At pose={pose} anchor="prop" layer="prop"><Prop /></At>}
         {atLeast(st, 'ready') && <At pose={pose} anchor="badge" layer="badge"><BADGE /></At>}

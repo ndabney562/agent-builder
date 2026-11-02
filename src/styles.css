@@ -17,11 +17,6 @@ body {
 .creature-bob {
   animation: creature-bounce var(--bounce-duration, 1.4s) ease-in-out infinite;
 }
-.creature-eyes {
-  transform: scaleY(var(--eye-scale, 1));
-  transform-box: fill-box;
-  transform-origin: center;
-}
 .creature-glow {
   animation: creature-glow 2.4s ease-in-out infinite;
 }

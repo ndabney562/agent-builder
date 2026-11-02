@@ -58,8 +58,3 @@ export const POSES: Record<BodyType, Record<PoseStage, Pose>> = {
   blob: { ...STAGES },
   robot: { ...STAGES },
 }
-
-export const EGG_POSES: Record<BodyType, Pose> = {
-  blob: pose(1, false, false),
-  robot: pose(1, false, false),
-}
