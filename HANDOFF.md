@@ -15,9 +15,10 @@
   - 2026-11-02: Task 8 done. Steps 6–9: personality sliders, look pickers + color, optional about-you + never-do with privacy note, review card with plain-English summary and a "didn't fit" list.
   - 2026-11-02: Task 9 done. Steps 10–11: copy instructions/first message (with tap-and-hold fallback), 512×512 picture download (iPhone: press-and-hold overlay), copy-everything backup, "Looks different?" path, feedback, start over and erase. How-to images are placeholders.
   - 2026-11-02: Task 10 done. Installable app (vite-plugin-pwa: manifest, service worker, 192/512 icons, new favicon). Full 11-step phone flow per project with a 360 px no-sideways-scroll check on every step, axe checks on every step (fixed: stage-up pop faded its text below contrast), reduced-motion check, and resilience tests (saving blocked, corrupt save, broken creature via dev-only `?breakCreature=1`). `npm run test:build` runs the production build check.
+  - 2026-11-02: final whole-branch review done; its 3 Important findings fixed (`2150518`): the downloaded picture is now always the Ready form (stage unchanged), step 5 shows the name tag and step 6 the face while you choose, and counts sent before GoatCounter loads now wait and go out once it does. Report: `.superpowers/sdd/2026-11-02-agent-builder-v1/final-fix-report.md` (local only).
 - **In progress:** none. Task 12 Step 1 done (`docs/launch-checklist.md`). Skipping Task 11 (Codex) and Task 13 (art).
-- **Next step (exact):** Final whole-branch review (controller). Then Noah does Task 12 Step 2: create the private GitHub repo, the Cloudflare Pages project, and the GoatCounter site. Ledger with all rulings and deferred minors: `.superpowers/sdd/2026-11-02-agent-builder-v1/progress.md` (git-ignored, local only).
+- **Next step (exact):** Noah does Task 12 Step 2: create the private GitHub repo, the Cloudflare Pages project, and the GoatCounter site. Then work through `docs/launch-checklist.md`. Ledger with all rulings and deferred minors: `.superpowers/sdd/2026-11-02-agent-builder-v1/progress.md` (git-ignored, local only).
 - **Blockers:** Task 13 (final art) waits on ChatGPT concept sheets and Noah's pick.
-- **Last test result:** `npm run test:all` pass after Task 10 (Vitest 542/542, build check 2/2, Playwright 26 passed + 2 project-skipped, `tsc -b` clean).
-- **Last commit hash:** `ad0d1df` (Task 10).
+- **Last test result:** `npm run test:all` pass after the final review fixes (Vitest 547/547, build check 2/2, Playwright 26 passed + 2 project-skipped, `tsc -b` clean).
+- **Last commit hash:** `2150518` (final review fixes).
 - **Model + timestamp:** Claude Opus 5.5, 2026-11-02 EST.
