@@ -91,6 +91,9 @@ export function Flow() {
 
   const Step = STEPS[step]
   const showPreview = step >= 4 || (step === 3 && setup.stage !== 'egg')
+  // Like look parts on step 7, the name tag (step 5) and face (step 6) show while they're chosen.
+  // Only the preview changes; the saved stage still moves on the reducer's rules.
+  const reveal = { nameTag: step === 5 || step === 6, face: step === 6 }
 
   return (
     <div className="flow">
@@ -108,7 +111,7 @@ export function Flow() {
       {showPreview && (
         <div className="creature-preview">
           <CreatureBoundary body={setup.body}>
-            <Creature setup={setup} />
+            <Creature setup={setup} reveal={reveal} />
           </CreatureBoundary>
         </div>
       )}

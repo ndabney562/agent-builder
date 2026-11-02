@@ -48,6 +48,24 @@ describe('step 6', () => {
     }
   })
 
+  it('gentle or blunt slider changes the face on the creature, without changing the stage', () => {
+    renderAt(at6)
+    const preview = () => document.querySelector('.creature-preview svg.creature')
+    expect(preview()).toHaveAttribute('data-stage', 'sprout')
+    const face = () => {
+      const brows = preview()?.querySelector('[data-layer="brows"]')
+      const mouth = preview()?.querySelector('[data-layer="mouth"]')
+      expect(brows).not.toBeNull()
+      expect(mouth).not.toBeNull()
+      return `${brows?.innerHTML}|${mouth?.innerHTML}`
+    }
+    const before = face()
+    fireEvent.change(screen.getByRole('slider', { name: /gentle or blunt/i }), { target: { value: '2' } })
+    expect(face()).not.toBe(before)
+    expect(preview()).toHaveAttribute('data-stage', 'sprout')
+    expect(saved().stage).toBe('sprout')
+  })
+
   it('tone slider to 0 stores playful, speeds the bounce and updates aria-valuetext', () => {
     renderAt(at6)
     const slider = screen.getByRole('slider', { name: /playful or serious/i })

@@ -340,6 +340,18 @@ describe('step 5', () => {
     expect(next).toBeEnabled()
   })
 
+  it('typing a name shows the name tag on the creature, without changing the stage', async () => {
+    const user = userEvent.setup()
+    renderAt(atStep5)
+    const preview = () => document.querySelector('.creature-preview svg.creature')
+    expect(preview()).toHaveAttribute('data-stage', 'sprout')
+    expect(preview()?.querySelector('[data-layer="nameTag"]')).toBeNull()
+    await user.type(screen.getByLabelText(/name/i), 'Juno')
+    expect(preview()?.querySelector('[data-layer="nameTag"]')).toHaveTextContent('Juno')
+    expect(preview()).toHaveAttribute('data-stage', 'sprout')
+    expect(saved().stage).toBe('sprout')
+  })
+
   it('stores the raw text and keeps braces and emoji', async () => {
     const user = userEvent.setup()
     renderAt(atStep5)

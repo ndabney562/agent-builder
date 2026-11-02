@@ -1,8 +1,9 @@
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import { track } from '../../src/analytics/track'
+import { renderPng } from '../../src/character/exportPng'
 import { newSetup } from '../../src/core/constants'
 import type { Setup } from '../../src/core/types'
 import { STORAGE_KEY } from '../../src/state/persist'
@@ -10,6 +11,8 @@ import { assemble } from '../../src/templates/assemble'
 
 vi.mock('../../src/analytics/track', () => ({ track: vi.fn(), initAnalytics: vi.fn() }))
 const trackMock = vi.mocked(track)
+vi.mock('../../src/character/exportPng', () => ({ renderPng: vi.fn() }))
+const renderPngMock = vi.mocked(renderPng)
 
 const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
 function stubClipboard(value: unknown) {
@@ -39,6 +42,25 @@ afterEach(() => {
 })
 
 describe('step 10', () => {
+  it('Download picture draws the Ready form without changing the saved stage', async () => {
+    const user = userEvent.setup()
+    renderPngMock.mockReset()
+    renderPngMock.mockResolvedValue(new Blob(['x'], { type: 'image/png' }))
+    const createObjectURL = vi.fn(() => 'blob:x')
+    const revokeObjectURL = vi.fn()
+    Object.assign(URL, { createObjectURL, revokeObjectURL })
+    renderAt(at10)
+    expect(document.querySelector('.creature-preview svg.creature')).toHaveAttribute('data-stage', 'grown')
+    await user.click(screen.getByRole('button', { name: 'Download picture' }))
+    await waitFor(() => expect(renderPngMock).toHaveBeenCalledTimes(1))
+    const [svg, size] = renderPngMock.mock.calls[0]
+    expect(size).toBe(512)
+    expect(svg).toHaveAttribute('data-stage', 'ready')
+    expect(svg.querySelector('[data-layer="badge"]')).not.toBeNull()
+    expect(svg.querySelector('[data-layer="glow"]')).not.toBeNull()
+    expect(saved()?.stage).toBe('grown')
+  })
+
   it('shows the four sections in order, each with a lazy how-to picture', () => {
     renderAt(at10)
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)

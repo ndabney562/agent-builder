@@ -1,6 +1,8 @@
 import { useCallback, useId, useState } from 'react'
 import { track } from '../../analytics/track'
 import { colorName } from '../../character/colorName'
+import { Creature } from '../../character/Creature'
+import { CreatureBoundary } from '../../character/CreatureBoundary'
 import { renderPng } from '../../character/exportPng'
 import { cleanText } from '../../core/clean'
 import { NAME_MAX } from '../../core/constants'
@@ -41,7 +43,8 @@ export function Step10Home({ onNext }: StepProps) {
   const downloadPicture = async () => {
     setPicError(false)
     try {
-      const svg = document.querySelector<SVGSVGElement>('.creature-preview svg.creature')
+      // The picture is always the Ready form (glow, badge, final pose). The saved stage is not changed.
+      const svg = document.querySelector<SVGSVGElement>('.export-creature svg.creature')
       if (!svg) throw new Error('No creature on screen')
       const blob = await renderPng(svg, PICTURE_SIZE)
       const url = URL.createObjectURL(blob)
@@ -129,6 +132,12 @@ export function Step10Home({ onNext }: StepProps) {
       </div>
 
       <button type="button" className="btn btn-primary" onClick={onNext}>Next</button>
+
+      <div className="export-creature" hidden aria-hidden="true">
+        <CreatureBoundary body={setup.body}>
+          <Creature setup={setup} stage="ready" id="export-creature" />
+        </CreatureBoundary>
+      </div>
 
       {iosPicture && <PictureDialog src={iosPicture} alt={`${name}, your creature`} onClose={closePicture} />}
     </section>

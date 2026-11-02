@@ -61,14 +61,41 @@ function code(): string {
   return typeof c === 'string' ? c.trim() : ''
 }
 
+// Events counted before GoatCounter's script has loaded wait here (whitelisted paths only),
+// then go out in order when it loads. Kept in memory only, and capped.
+const QUEUE_MAX = 20
+const queue: string[] = []
+
+function counter(): ((vars: { path: string; title?: string; event?: boolean }) => void) | null {
+  const count = window.goatcounter?.count
+  return typeof count === 'function' ? count : null
+}
+
+function flush(): void {
+  try {
+    const count = counter()
+    if (!count) return
+    while (queue.length > 0) {
+      const path = queue.shift() as string
+      count({ path, title: path, event: true })
+    }
+  } catch {
+    // analytics must never break the app
+  }
+}
+
 export function track(e: CountEvent): void {
   try {
     if (!code()) return
-    const count = window.goatcounter?.count
-    if (typeof count !== 'function') return
     const path = eventPath(e)
     if (path === null) return
-    window.goatcounter?.count?.({ path, title: path, event: true })
+    const count = counter()
+    if (!count) {
+      if (queue.length < QUEUE_MAX) queue.push(path)
+      return
+    }
+    flush()
+    count({ path, title: path, event: true })
   } catch {
     // analytics must never break the app
   }
@@ -84,6 +111,7 @@ export function initAnalytics(): void {
     s.src = 'https://gc.zgo.at/count.js'
     s.dataset.goatcounter = `https://${c}.goatcounter.com/count`
     s.dataset.goatcounterSettings = '{"no_onload":true}'
+    s.addEventListener('load', flush)
     document.head.appendChild(s)
   } catch {
     // ignore

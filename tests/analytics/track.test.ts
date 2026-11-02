@@ -78,6 +78,39 @@ describe('initAnalytics', () => {
     initAnalytics()
     expect(document.querySelector('script[src*="gc.zgo.at"]')).toBeNull()
   })
+  // A fresh copy of the module, so events queued by earlier tests don't leak in.
+  const fresh = async () => { vi.resetModules(); return import('../../src/analytics/track') }
+  it('sends events tracked before the script loads, once, in order, when it loads', async () => {
+    const { track, initAnalytics } = await fresh()
+    vi.stubEnv('VITE_GOATCOUNTER_CODE', 'abc')
+    delete window.goatcounter
+    track({ name: 'step-viewed', step: 1 })
+    track({ name: 'job-picked', job: 'Juno' } as unknown as CountEvent)
+    track({ name: 'started' })
+    initAnalytics()
+    const count = vi.fn()
+    window.goatcounter = { count }
+    document.querySelector('script[src="https://gc.zgo.at/count.js"]')?.dispatchEvent(new Event('load'))
+    expect(count.mock.calls.map((c) => (c[0] as { path: string }).path)).toEqual(['step-viewed/1', 'started'])
+    track({ name: 'it-worked' })
+    expect(count).toHaveBeenCalledTimes(3)
+    document.querySelector('script[src="https://gc.zgo.at/count.js"]')?.dispatchEvent(new Event('load'))
+    expect(count).toHaveBeenCalledTimes(3)
+    delete window.goatcounter
+  })
+  it('keeps nothing when analytics is not set up', async () => {
+    const { track, initAnalytics } = await fresh()
+    vi.stubEnv('VITE_GOATCOUNTER_CODE', '')
+    delete window.goatcounter
+    track({ name: 'started' })
+    vi.stubEnv('VITE_GOATCOUNTER_CODE', 'abc')
+    initAnalytics()
+    const count = vi.fn()
+    window.goatcounter = { count }
+    document.querySelector('script[src="https://gc.zgo.at/count.js"]')?.dispatchEvent(new Event('load'))
+    expect(count).not.toHaveBeenCalled()
+    delete window.goatcounter
+  })
   it('injects the script once', () => {
     vi.stubEnv('VITE_GOATCOUNTER_CODE', 'abc')
     initAnalytics()

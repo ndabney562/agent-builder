@@ -22,7 +22,10 @@ function At({ pose, anchor, layer, children }: { pose: Pose; anchor: Anchor; lay
   )
 }
 
-export function Creature({ setup, stage, id }: { setup: Setup; stage?: Stage; id?: string }) {
+/** Parts to show before their stage, so a step's choice shows on the creature right away. */
+export interface Reveal { nameTag?: boolean; face?: boolean }
+
+export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: Stage; id?: string; reveal?: Reveal }) {
   const uid = useId()
   // Test-only: `?breakCreature=1` makes the creature fail so the fallback picture shows.
   // `import.meta.env.DEV` is false in production builds, so this line is removed there.
@@ -64,6 +67,8 @@ export function Creature({ setup, stage, id }: { setup: Setup; stage?: Stage; id
   const Prop = job ? PROPS[job] : null
   const bodyTransform = `translate(${GROUND[0]} ${GROUND[1]}) scale(${pose.size}) translate(${-GROUND[0]} ${-GROUND[1]})`
   const nameW = Math.max(70, name.length * 13 + 24)
+  const showFace = atLeast(st, 'kid') || reveal?.face === true
+  const showNameTag = atLeast(st, 'kid') || reveal?.nameTag === true
 
   return (
     <svg {...root} xmlns="http://www.w3.org/2000/svg">
@@ -81,8 +86,8 @@ export function Creature({ setup, stage, id }: { setup: Setup; stage?: Stage; id
         <At pose={pose} anchor="eyes" layer="eyes">
           <g className="creature-eyes" style={{ transform: 'scaleY(var(--eye-scale))', transformBox: 'fill-box', transformOrigin: 'center' }}>{pose.eyesOpen ? <Eyes /> : <ClosedEyes />}</g>
         </At>
-        {atLeast(st, 'kid') && <At pose={pose} anchor="brows" layer="brows"><Brows /></At>}
-        {atLeast(st, 'kid') && <At pose={pose} anchor="mouth" layer="mouth"><Mouth /></At>}
+        {showFace && <At pose={pose} anchor="brows" layer="brows"><Brows /></At>}
+        {showFace && <At pose={pose} anchor="mouth" layer="mouth"><Mouth /></At>}
         <At pose={pose} anchor="head" layer="head"><Head color={look.color} /></At>
         {pose.arms && (
           <g data-layer="arms" transform={bodyTransform}><Arms body={body} color={look.color} /></g>
@@ -90,7 +95,7 @@ export function Creature({ setup, stage, id }: { setup: Setup; stage?: Stage; id
         <At pose={pose} anchor="accessory" layer="accessory"><Accessory /></At>
         {Prop && atLeast(st, 'sprout') && <At pose={pose} anchor="prop" layer="prop"><Prop /></At>}
         {atLeast(st, 'ready') && <At pose={pose} anchor="badge" layer="badge"><BADGE /></At>}
-        {name && atLeast(st, 'kid') && (
+        {name && showNameTag && (
           <At pose={pose} anchor="nameTag" layer="nameTag">
             <rect x={-nameW / 2} y="-18" width={nameW} height="36" rx="10" fill="#fff" stroke="#2b2b3a" strokeWidth="4" />
             <text y="8" textAnchor="middle" fontSize="22" fontWeight="700" fill="#2b2b3a" fontFamily="system-ui, sans-serif">{name}</text>
