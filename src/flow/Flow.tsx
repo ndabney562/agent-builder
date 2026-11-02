@@ -1,0 +1,119 @@
+import { useCallback, useEffect, useRef, useState, type ComponentType } from 'react'
+import { track } from '../analytics/track'
+import { Creature } from '../character/Creature'
+import { CreatureBoundary } from '../character/CreatureBoundary'
+import { describeCreature } from '../character/describe'
+import { APP_NAME } from '../core/constants'
+import type { Stage, StepNumber } from '../core/types'
+import { useSetup } from '../state/SetupContext'
+import { ProgressBar } from './ProgressBar'
+import { StageUp, stageUpLine } from './StageUp'
+import { Tip } from './Tip'
+import { useStepHistory } from './useStepHistory'
+import { ComingNext } from './steps/ComingNext'
+import { Step01Landing } from './steps/Step01Landing'
+import { Step02App } from './steps/Step02App'
+import { Step03Egg } from './steps/Step03Egg'
+import { Step04Job } from './steps/Step04Job'
+import { Step05Name } from './steps/Step05Name'
+
+export interface StepProps {
+  /** Dispatches `complete` for the current step. */
+  onNext: () => void
+}
+
+export const STEPS: Record<StepNumber, ComponentType<StepProps>> = {
+  1: Step01Landing,
+  2: Step02App,
+  3: Step03Egg,
+  4: Step04Job,
+  5: Step05Name,
+  // TEMPORARY: Tasks 8 and 9 replace these placeholders one by one.
+  6: ComingNext,
+  7: ComingNext,
+  8: ComingNext,
+  9: ComingNext,
+  10: ComingNext,
+  11: ComingNext,
+}
+
+export const STAGE_UP_MS = 1500
+export const SAVE_BLOCKED_NOTE =
+  "Your browser isn't saving progress. You can keep going, but closing this tab will lose it."
+
+const STAGE_ORDER: Stage[] = ['egg', 'hatchling', 'sprout', 'kid', 'grown', 'ready']
+
+export function Flow() {
+  const { setup, dispatch, storageOk } = useSetup()
+  const { step } = setup
+
+  useStepHistory(step, setup.furthestStep, dispatch)
+
+  // Count each step view once (strict mode runs effects twice on mount).
+  const lastViewed = useRef<StepNumber | null>(null)
+  useEffect(() => {
+    if (lastViewed.current === step) return
+    lastViewed.current = step
+    track({ name: 'step-viewed', step })
+  }, [step])
+
+  // Move focus to the new step so screen readers start there (not on first load).
+  const mainRef = useRef<HTMLElement>(null)
+  const initialStep = useRef(step)
+  const moved = useRef(false)
+  useEffect(() => {
+    if (!moved.current && step === initialStep.current) return
+    moved.current = true
+    ;(document.scrollingElement ?? document.documentElement).scrollTop = 0
+    mainRef.current?.focus({ preventScroll: true })
+  }, [step])
+
+  // Stage-up pop: only for a stage reached during this visit.
+  const seenStage = useRef(setup.stage)
+  const [pop, setPop] = useState<string | null>(null)
+  useEffect(() => {
+    if (STAGE_ORDER.indexOf(setup.stage) <= STAGE_ORDER.indexOf(seenStage.current)) return
+    seenStage.current = setup.stage
+    setPop(stageUpLine(setup.stage, setup))
+  }, [setup])
+  useEffect(() => {
+    if (pop === null) return
+    const t = setTimeout(() => setPop(null), STAGE_UP_MS)
+    return () => clearTimeout(t)
+  }, [pop])
+
+  const onNext = useCallback(() => dispatch({ type: 'complete', step }), [dispatch, step])
+
+  const Step = STEPS[step]
+  const showPreview = step >= 4 || (step === 3 && setup.stage !== 'egg')
+
+  return (
+    <div className="flow">
+      <header className="flow-header">
+        {step > 1 && (
+          <button type="button" className="btn-back" onClick={() => window.history.back()}>
+            <span aria-hidden="true">←</span> Back
+          </button>
+        )}
+        <h1 className="app-name">{APP_NAME}</h1>
+      </header>
+      <ProgressBar step={step} />
+      {!storageOk && <p className="save-note">{SAVE_BLOCKED_NOTE}</p>}
+      <StageUp line={pop} />
+      {showPreview && (
+        <div className="creature-preview">
+          <CreatureBoundary body={setup.body}>
+            <Creature setup={setup} />
+          </CreatureBoundary>
+        </div>
+      )}
+      <p className="visually-hidden" aria-live="polite">
+        {step >= 3 ? describeCreature(setup, setup.stage) : ''}
+      </p>
+      <main ref={mainRef} tabIndex={-1} className="step">
+        <Step key={step} onNext={onNext} />
+      </main>
+      <Tip step={step} />
+    </div>
+  )
+}

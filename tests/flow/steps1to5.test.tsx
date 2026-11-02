@@ -1,0 +1,318 @@
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import App from '../../src/App'
+import { track } from '../../src/analytics/track'
+import { newSetup } from '../../src/core/constants'
+import type { Setup } from '../../src/core/types'
+import { stageUpLine } from '../../src/flow/StageUp'
+import { STORAGE_KEY } from '../../src/state/persist'
+import { makeSetup } from '../helpers/makeSetup'
+
+vi.mock('../../src/analytics/track', () => ({ track: vi.fn(), initAnalytics: vi.fn() }))
+
+const trackMock = vi.mocked(track)
+
+// Vitest runs without globals, so RTL's automatic cleanup is off.
+afterEach(() => cleanup())
+
+function renderAt(overrides: Partial<Setup> = {}) {
+  const setup: Setup = { ...newSetup(), ...overrides }
+  if (JSON.stringify(setup) !== JSON.stringify(newSetup())) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(setup))
+  }
+  return render(<App />)
+}
+
+function saved(): Setup {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Setup
+}
+
+const atStep3 = { step: 3, furthestStep: 3, app: 'chatgpt' } as const
+const atStep4 = { ...atStep3, step: 4, furthestStep: 4, body: 'blob', stage: 'hatchling' } as const
+const atStep5 = { ...atStep4, step: 5, furthestStep: 5, job: 'study-buddy', stage: 'sprout' } as const
+
+describe('flow shell', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    trackMock.mockClear()
+    window.history.replaceState(null, '', '/')
+  })
+  afterEach(() => vi.restoreAllMocks())
+
+  it('shows the app name, progress and a tip', () => {
+    renderAt()
+    expect(screen.getByText('Agent.Builder')).toBeInTheDocument()
+    expect(screen.getByText('Step 1 of 11')).toBeInTheDocument()
+    expect(screen.getByRole('complementary')).toHaveTextContent(/^Tip: .+/)
+  })
+
+  it('tracks step-viewed for the current step', () => {
+    renderAt(atStep5)
+    expect(trackMock).toHaveBeenCalledWith({ name: 'step-viewed', step: 5 })
+  })
+
+  it('has no Back button on step 1, and one on step 2', () => {
+    const { unmount } = renderAt()
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull()
+    unmount()
+    renderAt({ step: 2, furthestStep: 2 })
+    expect(screen.getByRole('button', { name: 'Back' })).toBeInTheDocument()
+  })
+
+  it('shows the save-blocked note when storage is unavailable', () => {
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('blocked')
+    })
+    render(<App />)
+    expect(
+      screen.getByText("Your browser isn't saving progress. You can keep going, but closing this tab will lose it."),
+    ).toBeInTheDocument()
+  })
+
+  it('does not show the save-blocked note when storage works', () => {
+    renderAt()
+    expect(screen.queryByText(/isn't saving progress/)).toBeNull()
+  })
+
+  it('seeds history so back walks down the steps', () => {
+    const before = window.history.length
+    renderAt(atStep5)
+    expect(window.location.hash).toBe('#step-5')
+    expect(window.history.state).toEqual({ step: 5 })
+    expect(window.history.length - before).toBeGreaterThanOrEqual(4)
+  })
+
+  it('goes to the step in the hash on popstate', async () => {
+    renderAt(atStep5)
+    act(() => {
+      window.history.replaceState({ step: 3 }, '', '#step-3')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { step: 3 } }))
+    })
+    expect(await screen.findByText('Step 3 of 11')).toBeInTheDocument()
+  })
+
+  it('treats a bad hash on popstate as step 1', async () => {
+    renderAt(atStep5)
+    act(() => {
+      window.history.replaceState(null, '', '#nonsense')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    expect(await screen.findByText('Step 1 of 11')).toBeInTheDocument()
+  })
+
+  it('pushes a history entry on each forward move', async () => {
+    const user = userEvent.setup()
+    renderAt()
+    const before = window.history.length
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    expect(window.location.hash).toBe('#step-2')
+    expect(window.history.length).toBe(before + 1)
+  })
+
+  it('has a visually hidden live region describing the creature from step 3 on', () => {
+    renderAt(atStep5)
+    const live = document.querySelector('[aria-live="polite"]')
+    expect(live).not.toBeNull()
+    expect(live?.textContent).toMatch(/blob/)
+  })
+
+  it('shows the creature preview from step 4 on', () => {
+    renderAt(atStep5)
+    expect(document.querySelector('svg.creature')).toHaveAttribute('data-stage', 'sprout')
+  })
+
+  it('does not show the stage-up pop on load', () => {
+    renderAt(atStep5)
+    expect(screen.getByRole('status')).toHaveTextContent('')
+  })
+})
+
+describe('step 1', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    trackMock.mockClear()
+  })
+
+  it('shows the headline; Start tracks started and moves on', async () => {
+    const user = userEvent.setup()
+    renderAt()
+    expect(screen.getByRole('heading', { name: 'Hatch your own AI helper in 10 minutes.' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Start' }))
+    expect(trackMock).toHaveBeenCalledWith({ name: 'started' })
+    expect(screen.getByText('Step 2 of 11')).toBeInTheDocument()
+  })
+})
+
+describe('step 2', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    trackMock.mockClear()
+  })
+
+  it('Claude and Gemini are disabled and show Coming soon', () => {
+    renderAt({ step: 2, furthestStep: 2 })
+    const claude = screen.getByRole('button', { name: /Claude/ })
+    expect(claude).toBeDisabled()
+    expect(claude).toHaveTextContent('Coming soon')
+    const gemini = screen.getByRole('button', { name: /Gemini/ })
+    expect(gemini).toBeDisabled()
+    expect(gemini).toHaveTextContent('Coming soon')
+  })
+
+  it('has a sign-up guide for people without ChatGPT', () => {
+    renderAt({ step: 2, furthestStep: 2 })
+    const summary = screen.getByText('No ChatGPT account yet?')
+    expect(summary.tagName).toBe('SUMMARY')
+    expect(summary.closest('details')?.querySelectorAll('li')).toHaveLength(3)
+  })
+
+  it('tapping ChatGPT sets the app and moves on', async () => {
+    const user = userEvent.setup()
+    renderAt({ step: 2, furthestStep: 2 })
+    await user.click(screen.getByRole('button', { name: /^ChatGPT/ }))
+    expect(saved().app).toBe('chatgpt')
+    expect(screen.getByText('Step 3 of 11')).toBeInTheDocument()
+  })
+})
+
+describe('step 3', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    trackMock.mockClear()
+  })
+
+  it('shows two eggs and no separate preview before picking', () => {
+    renderAt(atStep3)
+    expect(screen.getByRole('button', { name: /blob egg/i })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /robot egg/i })).toBeInTheDocument()
+    expect(document.querySelector('.creature-preview')).toBeNull()
+  })
+
+  it('tapping an egg sets the body, tracks hatched once, hatches, then moves on', async () => {
+    const user = userEvent.setup()
+    renderAt(atStep3)
+    const robot = screen.getByRole('button', { name: /robot egg/i })
+    await user.click(robot)
+    await user.click(robot)
+    expect(saved().body).toBe('robot')
+    expect(await screen.findByText('Step 4 of 11', {}, { timeout: 4000 })).toBeInTheDocument()
+    expect(trackMock.mock.calls.filter(([e]) => e.name === 'hatched')).toEqual([[{ name: 'hatched', body: 'robot' }]])
+    expect(saved().stage).toBe('hatchling')
+    // The pop is set in an effect that runs just after the timer-driven step change commits.
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('It hatched!'))
+  })
+})
+
+describe('step 3 with reduced motion', () => {
+  beforeEach(() => localStorage.clear())
+  afterEach(() => {
+    delete (window as { matchMedia?: unknown }).matchMedia
+  })
+
+  it('skips the hatch animation and moves on at once', async () => {
+    window.matchMedia = vi.fn().mockImplementation((q: string) => ({
+      matches: q.includes('reduce'), media: q, addEventListener() {}, removeEventListener() {},
+    })) as unknown as typeof window.matchMedia
+    const user = userEvent.setup()
+    renderAt(atStep3)
+    await user.click(screen.getByRole('button', { name: /blob egg/i }))
+    expect(screen.getByText('Step 4 of 11')).toBeInTheDocument()
+    expect(saved().body).toBe('blob')
+  })
+})
+
+describe('step 4', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    trackMock.mockClear()
+  })
+
+  it('shows six job cards', () => {
+    renderAt(atStep4)
+    for (const t of ['Message drafter', 'Meal planner', 'Study buddy', 'Week planner', 'Tough-conversation rehearser', 'Workout planner']) {
+      expect(screen.getByRole('button', { name: new RegExp(t) })).toBeInTheDocument()
+    }
+  })
+
+  it('picking a job card dispatches setJob and tracks job-picked', async () => {
+    const user = userEvent.setup()
+    renderAt(atStep4)
+    await user.click(screen.getByRole('button', { name: /Study buddy/ }))
+    expect(saved().job).toBe('study-buddy')
+    expect(trackMock).toHaveBeenCalledWith({ name: 'job-picked', job: 'study-buddy' })
+    expect(screen.getByText('Step 5 of 11')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('It found its job: Study buddy!')
+  })
+
+  it('shows the selected job when you come back', () => {
+    renderAt({ ...atStep5, step: 4 })
+    expect(screen.getByRole('button', { name: /Study buddy/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: /Meal planner/ })).toHaveAttribute('aria-pressed', 'false')
+  })
+})
+
+describe('step 5', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    trackMock.mockClear()
+  })
+
+  it('Next is disabled for spaces only and enabled for an emoji', async () => {
+    const user = userEvent.setup()
+    renderAt(atStep5)
+    const input = screen.getByLabelText(/name/i)
+    expect(input).toHaveAttribute('maxLength', '20')
+    const next = screen.getByRole('button', { name: 'Next' })
+    expect(next).toBeDisabled()
+    await user.type(input, '   ')
+    expect(next).toBeDisabled()
+    await user.clear(input)
+    await user.type(input, '🐙')
+    expect(next).toBeEnabled()
+  })
+
+  it('stores the raw text and keeps braces and emoji', async () => {
+    const user = userEvent.setup()
+    renderAt(atStep5)
+    const input = screen.getByLabelText(/name/i)
+    await user.type(input, 'Ju{{no 🐙')
+    expect(saved().name).toBe('Ju{no 🐙')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('Step 6 of 11')).toBeInTheDocument()
+  })
+})
+
+describe('placeholder steps 6-11', () => {
+  beforeEach(() => localStorage.clear())
+
+  it('step 6 shows the temporary Coming next placeholder', () => {
+    renderAt({ ...atStep5, step: 6, furthestStep: 6, name: 'Juno' })
+    expect(screen.getByRole('heading', { name: 'Coming next' })).toBeInTheDocument()
+  })
+})
+
+describe('stageUpLine', () => {
+  const s = makeSetup({ name: 'Juno', job: 'study-buddy' })
+  it('has a line for every stage after egg', () => {
+    expect(stageUpLine('hatchling', s)).toBe('It hatched!')
+    expect(stageUpLine('sprout', s)).toBe('It found its job: Study buddy!')
+    expect(stageUpLine('kid', s)).toBe('Juno has a personality now!')
+    expect(stageUpLine('grown', s)).toBe('Juno learned what you are studying!')
+    expect(stageUpLine('ready', s)).toBe('Juno is ready to go home!')
+  })
+  it('cleans the name', () => {
+    expect(stageUpLine('kid', makeSetup({ name: '  {Jo}  ' }))).toBe('(Jo) has a personality now!')
+  })
+})
+
+describe('App', () => {
+  it('waits for the hatch to finish before moving on', async () => {
+    localStorage.clear()
+    const user = userEvent.setup()
+    renderAt(atStep3)
+    await user.click(screen.getByRole('button', { name: /blob egg/i }))
+    expect(screen.getByText('Step 3 of 11')).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText('Step 4 of 11')).toBeInTheDocument(), { timeout: 4000 })
+  })
+})
