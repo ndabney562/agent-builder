@@ -36,7 +36,7 @@ const personality = z.object({ tone: stops(TONES), length: stops(LENGTHS), direc
 const common = z.object({
   identity: stops(BODY_TYPES),
   universal: z.array(text).length(3),
-  labels: z.object({ about: text, neverDo: text, firstMessage: text }),
+  labels: z.object({ about: text, neverDo: text, rules: text, firstMessage: text }),
   firstMessage: text,
   firstUserMessage: text,
   footer: text,

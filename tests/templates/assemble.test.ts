@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { BODY_TYPES, DIRECTNESS, JOB_IDS, LENGTHS, MAX_CHARS, NEVER_DO_MAX, TONES } from '../../src/core/constants'
 import { JOBS, PERSONALITY, COMMON } from '../../src/templates/schema'
-import { assemble, fill } from '../../src/templates/assemble'
+import { assemble, fill, MAX_NEVER_LINES } from '../../src/templates/assemble'
 import { makeSetup } from '../helpers/makeSetup'
 
 const combos = JOB_IDS.flatMap((job) =>
@@ -69,8 +69,44 @@ describe('named tests', () => {
       const { instructions } = assemble(
         makeSetup({ job, body, name: 'W'.repeat(20), personality: { tone: 'playful', length: 'detailed', directness: 'blunt' } }),
       )
-      expect(instructions.length).toBeLessThanOrEqual(MAX_CHARS - NEVER_DO_MAX)
+      const bound = MAX_CHARS - (NEVER_DO_MAX + COMMON.labels.neverDo.length + MAX_NEVER_LINES * 3 + 2)
+      expect(instructions.length).toBeLessThanOrEqual(bound)
     }
+  })
+
+  it('many short never-do lines stay within budget', () => {
+    for (const job of JOB_IDS) for (const body of BODY_TYPES) {
+      const about = { [job]: Object.fromEntries(JOBS[job].aboutQuestions.map((q) => [q.id, 'x'.repeat(80)])) }
+      const { instructions } = assemble(
+        makeSetup({ job, body, name: 'W'.repeat(20), about, neverDo: Array(100).fill('n').join('\n'),
+          personality: { tone: 'playful', length: 'detailed', directness: 'blunt' } }),
+      )
+      expect(instructions.length).toBeLessThanOrEqual(MAX_CHARS)
+      for (const g of JOBS[job].guardrails) expect(instructions).toContain(g)
+      expect(instructions).toContain('Always stay in character as')
+      expect(instructions).toContain('- n\n- n\n- n\n- n\n- n n')
+      expect(instructions.split('\n- n').length - 1).toBe(5)
+    }
+  })
+
+  it('throws if instructions cannot fit even with no answers', async () => {
+    vi.resetModules()
+    vi.doMock('../../src/templates/schema', async () => {
+      const real = await vi.importActual<typeof import('../../src/templates/schema')>('../../src/templates/schema')
+      const JOBS = structuredClone(real.JOBS)
+      JOBS['meal-planner'].does = 'long '.repeat(400)
+      return { ...real, JOBS }
+    })
+    const mod = await import('../../src/templates/assemble')
+    expect(() => mod.assemble(makeSetup())).toThrow(/shorten/)
+    vi.doUnmock('../../src/templates/schema')
+    vi.resetModules()
+  })
+
+  it('omits the never-do heading when the user wrote nothing', () => {
+    const { instructions } = assemble(makeSetup({ neverDo: '' }))
+    expect(instructions).not.toContain(COMMON.labels.neverDo)
+    expect(instructions).toContain(COMMON.labels.rules)
   })
 
   it('block order', () => {
@@ -84,6 +120,7 @@ describe('named tests', () => {
       t.indexOf(PERSONALITY.tone.middle),
       t.indexOf(COMMON.labels.about),
       t.indexOf(COMMON.labels.neverDo),
+      t.indexOf(COMMON.labels.rules),
       t.indexOf('When the user first says hi'),
       t.indexOf('[jobs v1.0]'),
     ]

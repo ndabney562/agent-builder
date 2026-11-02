@@ -11,6 +11,7 @@
   "labels": {
     "about": "About the user:",
     "neverDo": "Never do these:",
+    "rules": "Always follow these rules:",
     "firstMessage": "First message:"
   },
   "firstMessage": "When the user first says hi, introduce yourself as {name} in one or two sentences, then ask: {firstQuestion}",

@@ -3,6 +3,9 @@ import { cleanText } from '../core/clean'
 import type { Setup } from '../core/types'
 import { COMMON, JOBS, PERSONALITY } from './schema'
 
+/** Most never-do lines kept; keeps the fixed budget predictable. */
+export const MAX_NEVER_LINES = 5
+
 export interface Assembled {
   instructions: string
   firstUserMessage: string
@@ -37,12 +40,19 @@ export function assemble(setup: Setup): Assembled {
     .map((q) => ({ q, a: cleanText(stored[q.id] ?? '', ANSWER_MAX) }))
     .filter((x) => x.a !== '')
 
-  const neverLines = cleanText(setup.neverDo, NEVER_DO_MAX, { multiline: true })
+  const rawLines = cleanText(setup.neverDo, NEVER_DO_MAX, { multiline: true })
     .split('\n')
     .filter((l) => l !== '')
-  const neverDo = [
-    COMMON.labels.neverDo,
-    ...[...neverLines, ...job.guardrails, ...COMMON.universal.map((u) => fill(u, vals))].map((l) => `- ${l}`),
+  // At most MAX_NEVER_LINES lines; extra lines join the last kept line.
+  const neverLines =
+    rawLines.length > MAX_NEVER_LINES
+      ? [...rawLines.slice(0, MAX_NEVER_LINES - 1), rawLines.slice(MAX_NEVER_LINES - 1).join(' ')]
+      : rawLines
+  const bullets = (ls: string[]) => ls.map((l) => `- ${l}`)
+  const neverDo = neverLines.length ? [COMMON.labels.neverDo, ...bullets(neverLines)].join('\n') : null
+  const rules = [
+    COMMON.labels.rules,
+    ...bullets([...job.guardrails, ...COMMON.universal.map((u) => fill(u, vals))]),
   ].join('\n')
   const first = `${COMMON.labels.firstMessage} ${fill(COMMON.firstMessage, vals)}`
   const footer = fill(COMMON.footer, vals)
@@ -51,7 +61,7 @@ export function assemble(setup: Setup): Assembled {
     const about = kept.length
       ? [COMMON.labels.about, ...kept.map(({ q, a }) => `- ${q.label}: ${a}`)].join('\n')
       : null
-    return [identity, does, personality, about, neverDo, first, footer].filter((b) => b !== null).join('\n\n')
+    return [identity, does, personality, about, neverDo, rules, first, footer].filter((b) => b !== null).join('\n\n')
   }
 
   const kept = [...answers]
@@ -60,6 +70,9 @@ export function assemble(setup: Setup): Assembled {
   while (instructions.length > MAX_CHARS && kept.length > 0) {
     droppedAnswerIds.unshift(kept.pop()!.q.id)
     instructions = build(kept)
+  }
+  if (instructions.length > MAX_CHARS) {
+    throw new Error(`Instructions are ${instructions.length} characters even with no answers; shorten the template wording`)
   }
   return { instructions, firstUserMessage: fill(COMMON.firstUserMessage, vals), droppedAnswerIds }
 }

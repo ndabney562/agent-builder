@@ -7,8 +7,7 @@
   "does": "You help the user study by explaining ideas and quizzing them.",
   "firstQuestion": "What are you studying right now?",
   "guardrails": [
-    "Teach and quiz.",
-    "For graded work, help the user do it rather than writing it for them."
+    "For graded work, help the user do it themselves; never write it for them."
   ],
   "aboutQuestions": [
     { "id": "subject", "label": "Subject", "question": "What subject are you studying?", "placeholder": "Biology 101" },

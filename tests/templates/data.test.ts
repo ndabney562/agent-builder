@@ -25,7 +25,7 @@ describe('job data', () => {
 
   it.each(JOB_IDS)('%s user-facing copy uses plain words', (id) => {
     const j = JOBS[id]
-    const strings = [j.title, j.cardBlurb, j.learnedLine, ...j.aboutQuestions.flatMap((q) => [q.question, q.placeholder])]
+    const strings = [j.title, j.cardBlurb, j.prop, j.learnedLine, ...j.aboutQuestions.flatMap((q) => [q.label, q.question, q.placeholder])]
     strings.forEach((s) => expect(s).not.toMatch(BANNED))
   })
 
