@@ -2,9 +2,9 @@
 
 Free website where absolute beginners hatch and raise a cartoon creature that becomes their personal AI helper inside ChatGPT. Working name. Full design: `docs/superpowers/specs/2026-11-02-agent-builder-design.md`.
 
-- **Repo URL:** none yet (create a private GitHub repo when the build starts).
-- **Branch:** none yet.
-- **Test command:** none yet (set in the implementation plan: template tests, behavior tests, flow tests).
+- **Repo URL:** https://github.com/ndabney562/agent-builder (private)
+- **Branch:** feat/v1-build
+- **Test command:** `npm run test:all`
 - **Stack:** Vite + React + TypeScript, PWA, free static hosting. No server in v1.
 
 ## Scope verdict
