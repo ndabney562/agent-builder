@@ -7,8 +7,8 @@ import type { BodyType } from '../../core/types'
 import { useSetup } from '../../state/SetupContext'
 import type { StepProps } from '../Flow'
 import { prefersReducedMotion } from '../motion'
+import { HATCH_MS } from '../timing'
 
-export const HATCH_MS = 800
 const LABEL: Record<BodyType, string> = { blob: 'Blob egg', robot: 'Robot egg' }
 
 export function Step03Egg({ onNext }: StepProps) {

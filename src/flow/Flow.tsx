@@ -3,11 +3,14 @@ import { track } from '../analytics/track'
 import { Creature } from '../character/Creature'
 import { CreatureBoundary } from '../character/CreatureBoundary'
 import { describeCreature } from '../character/describe'
-import { APP_NAME } from '../core/constants'
-import type { Stage, StepNumber } from '../core/types'
+import { APP_NAME, STAGE_ORDER } from '../core/constants'
+import type { StepNumber } from '../core/types'
 import { useSetup } from '../state/SetupContext'
 import { ProgressBar } from './ProgressBar'
-import { StageUp, stageUpLine } from './StageUp'
+import { SAVE_BLOCKED_NOTE } from './copy'
+import { StageUp } from './StageUp'
+import { stageUpLine } from './stageUpLine'
+import { STAGE_UP_MS } from './timing'
 import { Tip } from './Tip'
 import { useStepHistory } from './useStepHistory'
 import { ComingNext } from './steps/ComingNext'
@@ -36,12 +39,6 @@ export const STEPS: Record<StepNumber, ComponentType<StepProps>> = {
   10: ComingNext,
   11: ComingNext,
 }
-
-export const STAGE_UP_MS = 1500
-export const SAVE_BLOCKED_NOTE =
-  "Your browser isn't saving progress. You can keep going, but closing this tab will lose it."
-
-const STAGE_ORDER: Stage[] = ['egg', 'hatchling', 'sprout', 'kid', 'grown', 'ready']
 
 export function Flow() {
   const { setup, dispatch, storageOk } = useSetup()

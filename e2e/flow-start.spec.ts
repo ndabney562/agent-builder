@@ -36,7 +36,8 @@ async function walkToStep6(page: Page, check?: () => Promise<void>) {
   await check?.()
 }
 
-test('Start to step 6, phone back keeps the name, reload keeps the stage', async ({ page }) => {
+test('Start to step 6, phone back keeps the name, reload keeps the stage, back still works after reload', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL ?? 'http://localhost').origin
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
 
@@ -52,15 +53,24 @@ test('Start to step 6, phone back keeps the name, reload keeps the stage', async
   await page.reload()
   await expect(page.getByText(/^Step [56] of 11$/)).toBeVisible()
   expect(await page.locator('svg.creature').first().getAttribute('data-stage')).toBe(stageBefore)
+
+  // Phone back after a reload still walks down the steps and stays on the site.
+  await expect(progress(page, 5)).toBeVisible()
+  for (const n of [4, 3, 2, 1]) {
+    await page.goBack()
+    await expect(progress(page, n)).toBeVisible()
+    expect(new URL(page.url()).origin).toBe(origin)
+  }
   expect(errors).toEqual([])
 })
 
-test('phone back walks down the steps and never leaves the site', async ({ page }) => {
+test('phone back walks down the steps and never leaves the site', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL ?? 'http://localhost').origin
   await walkToStep6(page)
   for (const n of [5, 4, 3, 2, 1]) {
     await page.goBack()
     await expect(progress(page, n)).toBeVisible()
-    expect(new URL(page.url()).origin).toBe('http://localhost:5173')
+    expect(new URL(page.url()).origin).toBe(origin)
   }
 })
 

@@ -1,11 +1,12 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../../src/App'
 import { track } from '../../src/analytics/track'
 import { newSetup } from '../../src/core/constants'
 import type { Setup } from '../../src/core/types'
-import { stageUpLine } from '../../src/flow/StageUp'
+import { stageUpLine } from '../../src/flow/stageUpLine'
+import { HATCH_MS } from '../../src/flow/timing'
 import { STORAGE_KEY } from '../../src/state/persist'
 import { makeSetup } from '../helpers/makeSetup'
 
@@ -101,6 +102,27 @@ describe('flow shell', () => {
     expect(await screen.findByText('Step 1 of 11')).toBeInTheDocument()
   })
 
+  it('does not grow history on reload when the current entry is already this step', () => {
+    window.history.replaceState({ step: 5 }, '', '#step-5')
+    const before = window.history.length
+    renderAt(atStep5)
+    expect(window.history.length).toBe(before)
+    expect(window.location.hash).toBe('#step-5')
+    expect(screen.getByText('Step 5 of 11')).toBeInTheDocument()
+  })
+
+  it('clamps a popstate beyond the furthest step and corrects the URL', () => {
+    renderAt({ ...atStep5, step: 3 })
+    expect(window.location.hash).toBe('#step-3')
+    act(() => {
+      window.history.replaceState(null, '', '#step-9')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
+    })
+    expect(screen.getByText('Step 5 of 11')).toBeInTheDocument()
+    expect(window.location.hash).toBe('#step-5')
+    expect(window.history.state).toEqual({ step: 5 })
+  })
+
   it('pushes a history entry on each forward move', async () => {
     const user = userEvent.setup()
     renderAt()
@@ -189,18 +211,64 @@ describe('step 3', () => {
     expect(document.querySelector('.creature-preview')).toBeNull()
   })
 
-  it('tapping an egg sets the body, tracks hatched once, hatches, then moves on', async () => {
-    const user = userEvent.setup()
+})
+
+// Fake timers make the 0.8 s hatch deterministic. Taps use fireEvent (synchronous):
+// user-event's async wrapper waits on setTimeout(0), which hangs under plain fake
+// timers, and shouldAdvanceTime would let real time move the clock past HATCH_MS - 1.
+describe('step 3 hatch timing', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    trackMock.mockClear()
+    vi.useFakeTimers()
+  })
+  afterEach(() => vi.useRealTimers())
+
+  it('tapping an egg sets the body, tracks hatched, and moves on exactly after the hatch', () => {
+    renderAt(atStep3)
+    fireEvent.click(screen.getByRole('button', { name: /robot egg/i }))
+    expect(saved().body).toBe('robot')
+    expect(trackMock).toHaveBeenCalledWith({ name: 'hatched', body: 'robot' })
+    expect(document.querySelector('.egg-btn.is-hatching')).not.toBeNull()
+
+    act(() => vi.advanceTimersByTime(HATCH_MS - 1))
+    expect(screen.getByText('Step 3 of 11')).toBeInTheDocument()
+    expect(saved().stage).toBe('egg')
+
+    act(() => vi.advanceTimersByTime(1))
+    expect(screen.getByText('Step 4 of 11')).toBeInTheDocument()
+    expect(saved().stage).toBe('hatchling')
+    expect(screen.getByRole('status')).toHaveTextContent('It hatched!')
+  })
+
+  it('a double tap before re-render is ignored by the busy guard', () => {
     renderAt(atStep3)
     const robot = screen.getByRole('button', { name: /robot egg/i })
-    await user.click(robot)
-    await user.click(robot)
-    expect(saved().body).toBe('robot')
-    expect(await screen.findByText('Step 4 of 11', {}, { timeout: 4000 })).toBeInTheDocument()
+    const blob = screen.getByRole('button', { name: /blob egg/i })
+    const timersBefore = vi.getTimerCount()
+    // Both taps land in one batch, before the buttons re-render as disabled,
+    // so only the busy ref can stop the second one.
+    act(() => {
+      fireEvent.click(robot)
+      fireEvent.click(blob)
+    })
     expect(trackMock.mock.calls.filter(([e]) => e.name === 'hatched')).toEqual([[{ name: 'hatched', body: 'robot' }]])
-    expect(saved().stage).toBe('hatchling')
-    // The pop is set in an effect that runs just after the timer-driven step change commits.
-    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('It hatched!'))
+    expect(saved().body).toBe('robot')
+    expect(vi.getTimerCount()).toBe(timersBefore + 1) // one pending complete, not two
+
+    act(() => vi.advanceTimersByTime(HATCH_MS))
+    expect(screen.getByText('Step 4 of 11')).toBeInTheDocument()
+    expect(saved().furthestStep).toBe(4)
+  })
+
+  it('a second tap after re-render does nothing (buttons are disabled)', () => {
+    renderAt(atStep3)
+    const robot = screen.getByRole('button', { name: /robot egg/i })
+    fireEvent.click(robot)
+    expect(robot).toBeDisabled()
+    fireEvent.click(screen.getByRole('button', { name: /blob egg/i }))
+    expect(trackMock.mock.calls.filter(([e]) => e.name === 'hatched')).toHaveLength(1)
+    expect(saved().body).toBe('robot')
   })
 })
 
@@ -303,16 +371,5 @@ describe('stageUpLine', () => {
   })
   it('cleans the name', () => {
     expect(stageUpLine('kid', makeSetup({ name: '  {Jo}  ' }))).toBe('(Jo) has a personality now!')
-  })
-})
-
-describe('App', () => {
-  it('waits for the hatch to finish before moving on', async () => {
-    localStorage.clear()
-    const user = userEvent.setup()
-    renderAt(atStep3)
-    await user.click(screen.getByRole('button', { name: /blob egg/i }))
-    expect(screen.getByText('Step 3 of 11')).toBeInTheDocument()
-    await waitFor(() => expect(screen.getByText('Step 4 of 11')).toBeInTheDocument(), { timeout: 4000 })
   })
 })

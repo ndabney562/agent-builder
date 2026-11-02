@@ -1,5 +1,5 @@
 import { useId, type CSSProperties, type ReactNode } from 'react'
-import { NAME_MAX } from '../core/constants'
+import { NAME_MAX, STAGE_ORDER } from '../core/constants'
 import { cleanText } from '../core/clean'
 import type { Setup, Stage } from '../core/types'
 import { describeCreature } from './describe'
@@ -9,8 +9,7 @@ import {
 } from './parts'
 import { GROUND, POSES, type Anchor, type Pose } from './poses'
 
-const ORDER: Stage[] = ['egg', 'hatchling', 'sprout', 'kid', 'grown', 'ready']
-const atLeast = (stage: Stage, min: Stage) => ORDER.indexOf(stage) >= ORDER.indexOf(min)
+const atLeast = (stage: Stage, min: Stage) => STAGE_ORDER.indexOf(stage) >= STAGE_ORDER.indexOf(min)
 
 const BOUNCE = { playful: '0.8s', middle: '1.4s', serious: '2.4s' } as const
 const EYE_SCALE = { playful: 1.15, middle: 1, serious: 0.8 } as const

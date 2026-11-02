@@ -1,4 +1,4 @@
-import { newSetup } from '../core/constants'
+import { newSetup, STAGE_ORDER } from '../core/constants'
 import type { AppId, BodyType, JobId, Look, Personality, Setup, Stage, StepNumber } from '../core/types'
 
 export type Action =
@@ -14,7 +14,6 @@ export type Action =
   | { type: 'setNeverDo'; text: string }
   | { type: 'reset' }
 
-const STAGE_ORDER: Stage[] = ['egg', 'hatchling', 'sprout', 'kid', 'grown', 'ready']
 const STEP_STAGE: Partial<Record<StepNumber, Stage>> = {
   3: 'hatchling', 4: 'sprout', 6: 'kid', 8: 'grown', 10: 'ready',
 }

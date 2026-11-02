@@ -1,4 +1,4 @@
-import { NAME_MAX } from '../core/constants'
+import { NAME_MAX, STAGE_ORDER } from '../core/constants'
 import { cleanText } from '../core/clean'
 import type { AccessoryId, EyeId, HeadPartId, PatternId, Setup, Stage, TailId } from '../core/types'
 import { JOBS } from '../templates/schema'
@@ -21,8 +21,7 @@ const ACCESSORIES: Record<AccessoryId, string> = {
 const PATTERNS: Record<PatternId, string> = {
   plain: '', spots: 'It has spots.', stripes: 'It has stripes.', belly: 'It has a lighter belly.',
 }
-const ORDER: Stage[] = ['egg', 'hatchling', 'sprout', 'kid', 'grown', 'ready']
-const atLeast = (stage: Stage, min: Stage) => ORDER.indexOf(stage) >= ORDER.indexOf(min)
+const atLeast = (stage: Stage, min: Stage) => STAGE_ORDER.indexOf(stage) >= STAGE_ORDER.indexOf(min)
 
 function joinList(items: string[]): string {
   if (items.length <= 1) return items.join('')
