@@ -8,9 +8,10 @@
   - 2026-11-02: Task 1 done. Vite + React + TS scaffold, Vitest and Playwright (iphone/webkit, android/chromium) set up. `npm run test:all` added.
   - 2026-11-02: Task 2 done. Core types, constants, `newSetup()` and `cleanText()` (braces to parentheses, emoji-safe cuts).
   - 2026-11-02: Task 3 done. Template data (6 jobs, personality, common) + `assemble()`. All 162 setups × 2 bodies within 1,500 chars (longest normal 943; worst case 1,496 after dropping answers). Review fix: user's never-do and the job safety rules now sit under separate headings (`Never do these:` / `Always follow these rules:`); never-do capped at 5 lines.
+  - 2026-11-02: Task 4 done. Reducer with never-backward stages, zod-validated localStorage save/load (corrupt/old/unknown-job data starts fresh), `SetupProvider`/`useSetup`.
 - **In progress:** Build session, Tasks 1–10 then Task 12 Step 1. Skipping Task 11 (Codex) and Task 13 (art).
-- **Next step (exact):** [Assigned: Claude Code, `claude` CLI] on `feat/v1-build`, run plan Task 4 (state, stages, saving) with subagent-driven development.
+- **Next step (exact):** [Assigned: Claude Code, `claude` CLI] on `feat/v1-build`, run plan Task 5 (counts-only GoatCounter analytics) with subagent-driven development.
 - **Blockers:** Task 13 (final art) waits on ChatGPT concept sheets and Noah's pick.
-- **Last test result:** `npm run test:all` pass after Task 3 (Vitest 378/378, Playwright 2/2, `tsc -b` clean).
-- **Last commit hash:** `a2dc0cf` (Task 3).
+- **Last test result:** `npm run test:all` pass after Task 4 (Vitest 406/406, Playwright 2/2, `tsc -b` clean).
+- **Last commit hash:** `a077189` (Task 4).
 - **Model + timestamp:** Claude Opus 5.5, 2026-11-02 EST.
