@@ -351,15 +351,6 @@ describe('step 5', () => {
   })
 })
 
-describe('placeholder steps 10-11', () => {
-  beforeEach(() => localStorage.clear())
-
-  it('step 10 shows the temporary Coming next placeholder', () => {
-    renderAt({ ...atStep5, step: 10, furthestStep: 10, name: 'Juno' })
-    expect(screen.getByRole('heading', { name: 'Coming next' })).toBeInTheDocument()
-  })
-})
-
 describe('stageUpLine', () => {
   const s = makeSetup({ name: 'Juno', job: 'study-buddy' })
   it('has a line for every stage after egg', () => {

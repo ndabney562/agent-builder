@@ -1,14 +1,14 @@
 import { z } from 'zod'
 import { BODY_TYPES, DIRECTNESS, JOB_IDS, LENGTHS, TONES } from '../core/constants'
 import type { BodyType, Directness, JobId, Length, Tone } from '../core/types'
-import messageDrafter from './data/jobs/message-drafter.json'
-import mealPlanner from './data/jobs/meal-planner.json'
-import studyBuddy from './data/jobs/study-buddy.json'
-import weekPlanner from './data/jobs/week-planner.json'
-import conversationRehearser from './data/jobs/conversation-rehearser.json'
-import workoutPlanner from './data/jobs/workout-planner.json'
-import personalityData from './data/personality.json'
-import commonData from './data/common.json'
+import messageDrafter from './data/jobs/message-drafter.json' with { type: 'json' }
+import mealPlanner from './data/jobs/meal-planner.json' with { type: 'json' }
+import studyBuddy from './data/jobs/study-buddy.json' with { type: 'json' }
+import weekPlanner from './data/jobs/week-planner.json' with { type: 'json' }
+import conversationRehearser from './data/jobs/conversation-rehearser.json' with { type: 'json' }
+import workoutPlanner from './data/jobs/workout-planner.json' with { type: 'json' }
+import personalityData from './data/personality.json' with { type: 'json' }
+import commonData from './data/common.json' with { type: 'json' }
 
 const text = z.string().trim().min(1)
 

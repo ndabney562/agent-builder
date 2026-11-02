@@ -13,7 +13,6 @@ import { stageUpLine } from './stageUpLine'
 import { STAGE_UP_MS } from './timing'
 import { Tip } from './Tip'
 import { useStepHistory } from './useStepHistory'
-import { ComingNext } from './steps/ComingNext'
 import { Step01Landing } from './steps/Step01Landing'
 import { Step02App } from './steps/Step02App'
 import { Step03Egg } from './steps/Step03Egg'
@@ -23,6 +22,8 @@ import { Step06Personality } from './steps/Step06Personality'
 import { Step07Look } from './steps/Step07Look'
 import { Step08About } from './steps/Step08About'
 import { Step09Meet } from './steps/Step09Meet'
+import { Step10Home } from './steps/Step10Home'
+import { Step11FirstChat } from './steps/Step11FirstChat'
 
 export interface StepProps {
   /** Dispatches `complete` for the current step. */
@@ -39,9 +40,8 @@ export const STEPS: Record<StepNumber, ComponentType<StepProps>> = {
   7: Step07Look,
   8: Step08About,
   9: Step09Meet,
-  // TEMPORARY: Task 9 replaces these placeholders.
-  10: ComingNext,
-  11: ComingNext,
+  10: Step10Home,
+  11: Step11FirstChat,
 }
 
 export function Flow() {
@@ -73,7 +73,11 @@ export function Flow() {
   const seenStage = useRef(setup.stage)
   const [pop, setPop] = useState<string | null>(null)
   useEffect(() => {
-    if (STAGE_ORDER.indexOf(setup.stage) <= STAGE_ORDER.indexOf(seenStage.current)) return
+    const now = STAGE_ORDER.indexOf(setup.stage)
+    const seen = STAGE_ORDER.indexOf(seenStage.current)
+    // Only "Start over and erase" moves the stage back; start counting again from there.
+    if (now < seen) seenStage.current = setup.stage
+    if (now <= seen) return
     seenStage.current = setup.stage
     setPop(stageUpLine(setup.stage, setup))
   }, [setup])

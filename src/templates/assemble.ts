@@ -76,3 +76,12 @@ export function assemble(setup: Setup): Assembled {
   }
   return { instructions, firstUserMessage: fill(COMMON.firstUserMessage, vals), droppedAnswerIds }
 }
+
+/** assemble() that returns null instead of throwing when the body, job or name is missing. */
+export function tryAssemble(setup: Setup): Assembled | null {
+  try {
+    return assemble(setup)
+  } catch {
+    return null
+  }
+}

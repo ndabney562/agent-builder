@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { LOOK_LABELS } from '../../character/lookLabels'
 import { ACCESSORY_IDS, EYE_IDS, HEAD_PART_IDS, PATTERN_IDS, TAIL_IDS } from '../../core/constants'
 import type { Look } from '../../core/types'
 import { useSetup } from '../../state/SetupContext'
@@ -7,26 +8,11 @@ import type { StepProps } from '../Flow'
 type Group = { key: Exclude<keyof Look, 'color'>; legend: string; options: readonly string[]; labels: Record<string, string> }
 
 const GROUPS: Group[] = [
-  {
-    key: 'eyes', legend: 'Eyes', options: EYE_IDS,
-    labels: { round: 'Round eyes', sleepy: 'Sleepy eyes', sparkle: 'Sparkly eyes', dot: 'Dot eyes', wide: 'Wide eyes', visor: 'Visor' },
-  },
-  {
-    key: 'head', legend: 'Head', options: HEAD_PART_IDS,
-    labels: { 'round-ears': 'Round ears', 'cat-ears': 'Cat ears', horns: 'Little horns', antenna: 'Antenna', 'double-antenna': 'Two antennae', leaf: 'Leaf' },
-  },
-  {
-    key: 'tail', legend: 'Tail', options: TAIL_IDS,
-    labels: { none: 'No tail', curly: 'Curly tail', zigzag: 'Zigzag tail', fluffy: 'Fluffy tail', spring: 'Springy tail' },
-  },
-  {
-    key: 'pattern', legend: 'Pattern', options: PATTERN_IDS,
-    labels: { plain: 'Plain', spots: 'Spots', stripes: 'Stripes', belly: 'Light belly' },
-  },
-  {
-    key: 'accessory', legend: 'Accessory', options: ACCESSORY_IDS,
-    labels: { none: 'None', bow: 'Bow', scarf: 'Scarf', glasses: 'Glasses', beanie: 'Beanie', headphones: 'Headphones', backpack: 'Backpack', flower: 'Flower', crown: 'Crown' },
-  },
+  { key: 'eyes', legend: 'Eyes', options: EYE_IDS, labels: LOOK_LABELS.eyes },
+  { key: 'head', legend: 'Head', options: HEAD_PART_IDS, labels: LOOK_LABELS.head },
+  { key: 'tail', legend: 'Tail', options: TAIL_IDS, labels: LOOK_LABELS.tail },
+  { key: 'pattern', legend: 'Pattern', options: PATTERN_IDS, labels: LOOK_LABELS.pattern },
+  { key: 'accessory', legend: 'Accessory', options: ACCESSORY_IDS, labels: LOOK_LABELS.accessory },
 ]
 
 export function Step07Look({ onNext }: StepProps) {
