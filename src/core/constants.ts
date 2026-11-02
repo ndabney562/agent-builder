@@ -1,7 +1,7 @@
 import type {
   AccessoryId, BodyType, Directness, EyeId, HeadPartId, JobId, Length,
   PatternId, Personality, Look, Setup, Stage, TailId, Tone,
-} from './types'
+} from './types.ts'
 
 export const APP_NAME = 'Agent.Builder'
 export const MAX_CHARS = 1500

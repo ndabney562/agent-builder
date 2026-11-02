@@ -24,6 +24,11 @@ function At({ pose, anchor, layer, children }: { pose: Pose; anchor: Anchor; lay
 
 export function Creature({ setup, stage, id }: { setup: Setup; stage?: Stage; id?: string }) {
   const uid = useId()
+  // Test-only: `?breakCreature=1` makes the creature fail so the fallback picture shows.
+  // `import.meta.env.DEV` is false in production builds, so this line is removed there.
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('breakCreature') === '1') {
+    throw new Error('breakCreature test hook')
+  }
   const st = stage ?? setup.stage
   const body = setup.body ?? 'blob'
   const { look, personality } = setup

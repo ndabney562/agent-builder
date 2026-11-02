@@ -115,8 +115,9 @@ body { background: var(--paper); overflow-wrap: anywhere; }
   animation: stage-pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 @keyframes stage-pop {
-  0% { transform: scale(0.4); opacity: 0; }
-  100% { transform: scale(1); opacity: 1; }
+  /* Scale only: fading the text in would drop its contrast while it pops. */
+  0% { transform: scale(0.4); }
+  100% { transform: scale(1); }
 }
 
 .creature-preview { width: min(200px, 60vw); margin: 0 auto; }

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:all": "npm run test && npm run test:e2e && tsc -b"
+    "test:all": "npm run test && npm run test:build && npm run test:e2e && tsc -b",
+    "test:build": "vitest run --config vitest.build.config.ts"
   },
   "dependencies": {
     "react": "^19.3.1",
