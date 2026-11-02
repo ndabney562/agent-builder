@@ -19,17 +19,20 @@ Free website where absolute beginners hatch and raise a cartoon creature that be
 
 ## Milestones
 The 13 tasks of `docs/superpowers/plans/2026-11-02-agent-builder-v1.md`; tick each as it merges.
-- [ ] Private GitHub repo created and pushed (Noah)
-- [ ] Task 1: project scaffold and test commands
-- [ ] Task 2: core types, constants, input cleanup
-- [ ] Task 3: template data and instruction assembler (162 setups)
-- [ ] Task 4: state, stage rules, saving
-- [ ] Task 5: counts-only analytics
-- [ ] Task 6: the creature (placeholder SVG)
-- [ ] Task 7: flow shell and steps 1-5
-- [ ] Task 8: steps 6-9
-- [ ] Task 9: take it home and first chat (steps 10-11)
-- [ ] Task 10: PWA, phone tests, accessibility
-- [ ] Task 11: behavior-test harness (Codex)
-- [ ] Task 12: hosting and launch checklist
-- [ ] Task 13: final art
+- [x] Private GitHub repo created and pushed (Noah)
+- [x] Task 1: project scaffold and test commands
+- [x] Task 2: core types, constants, input cleanup
+- [x] Task 3: template data and instruction assembler (162 setups)
+- [x] Task 4: state, stage rules, saving
+- [x] Task 5: counts-only analytics
+- [x] Task 6: the creature (placeholder SVG)
+- [x] Task 7: flow shell and steps 1-5
+- [x] Task 8: steps 6-9
+- [x] Task 9: take it home and first chat (steps 10-11)
+- [x] Task 10: PWA, phone tests, accessibility
+- [ ] Task 11: behavior-test harness (Codex) — skipped for v1
+- [ ] Task 12: hosting and launch checklist — Step 1 done (`docs/launch-checklist.md`); hosting is Noah's Step 2
+- [ ] Task 13: final art — skipped for v1
+
+## Ideas (after v1)
+- **The creature's two homes.** It treats the user's phone as its physical home and lives in a virtual landscape as its digital home. Each time the user upgrades it (each stage-up), the landscape grows with it. Needs its own design pass: what the landscape shows at each of the 5 stages, and where it sits on the 360 px screen.
