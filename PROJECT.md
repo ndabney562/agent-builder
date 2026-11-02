@@ -16,3 +16,20 @@ Free website where absolute beginners hatch and raise a cartoon creature that be
 - Plan in VS Code with Claude Code: spec (approved 2026-11-02) → implementation plan.
 - Build in the `claude` CLI, task by task, tests first.
 - Delegation: Claude builds; Codex runs behavior tests; ChatGPT makes concept art; Gemini API reviews art and flow.
+
+## Milestones
+The 13 tasks of `docs/superpowers/plans/2026-11-02-agent-builder-v1.md`; tick each as it merges.
+- [ ] Private GitHub repo created and pushed (Noah)
+- [ ] Task 1: project scaffold and test commands
+- [ ] Task 2: core types, constants, input cleanup
+- [ ] Task 3: template data and instruction assembler (162 setups)
+- [ ] Task 4: state, stage rules, saving
+- [ ] Task 5: counts-only analytics
+- [ ] Task 6: the creature (placeholder SVG)
+- [ ] Task 7: flow shell and steps 1-5
+- [ ] Task 8: steps 6-9
+- [ ] Task 9: take it home and first chat (steps 10-11)
+- [ ] Task 10: PWA, phone tests, accessibility
+- [ ] Task 11: behavior-test harness (Codex)
+- [ ] Task 12: hosting and launch checklist
+- [ ] Task 13: final art
