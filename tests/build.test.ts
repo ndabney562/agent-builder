@@ -18,11 +18,18 @@ describe('production build', () => {
 
     const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as {
       name: string
-      icons: { src: string; sizes: string }[]
+      icons: { src: string; sizes: string; purpose?: string }[]
     }
     expect(manifest.name).toBe(APP_NAME)
     expect(manifest.icons.map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']))
+    expect(manifest.icons.some((i) => i.purpose === 'maskable')).toBe(true)
     for (const icon of manifest.icons) expect(existsSync(resolve(dist, icon.src))).toBe(true)
+
+    // iOS rounds home-screen icons itself; a pre-rounded icon shows black corners.
+    const html = readFileSync(resolve(dist, 'index.html'), 'utf8')
+    const touchIcon = /rel="apple-touch-icon" href="\/([^"]+)"/.exec(html)?.[1]
+    expect(touchIcon).toBe('icons/apple-touch-icon.png')
+    expect(existsSync(resolve(dist, touchIcon!))).toBe(true)
   }, 120_000)
 
   it('strips the test-only breakCreature hook', () => {
