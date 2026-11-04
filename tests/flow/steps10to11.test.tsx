@@ -65,8 +65,8 @@ describe('step 10', () => {
     renderAt(at10)
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(headings).toEqual(['Create the project', 'Paste the instructions', 'Say hi', 'Keep your creature'])
-    expect(screen.getByText(/Name it Juno/)).toBeInTheDocument()
-    expect(screen.getByText(/closest to blue/)).toBeInTheDocument()
+    expect(screen.getByText(/tap New project and name it Juno/)).toBeInTheDocument()
+    expect(screen.getByText(/If it offers a color, pick the one closest to blue/)).toBeInTheDocument()
     const imgs = document.querySelectorAll('img[src*="howto/"]')
     expect(imgs.length).toBeGreaterThanOrEqual(3)
     for (const img of imgs) {
@@ -92,9 +92,9 @@ describe('step 10', () => {
     expect(text).toContain(out.firstUserMessage)
   })
 
-  it('paste step names the ••• menu and Project settings', () => {
+  it('paste step names the phone menu item and the computer one', () => {
     renderAt(at10)
-    expect(screen.getByText(/••• menu.*Project settings/)).toBeInTheDocument()
+    expect(screen.getByText(/••• menu.*Edit instructions.*Project settings/)).toBeInTheDocument()
   })
 
   it('Looks different? counts once per open and shows the backup path', async () => {
