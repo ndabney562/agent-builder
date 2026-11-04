@@ -8,6 +8,7 @@ import type { StepNumber } from '../core/types'
 import { useSetup } from '../state/SetupContext'
 import { ProgressBar } from './ProgressBar'
 import { SAVE_BLOCKED_NOTE } from './copy'
+import { prefersReducedMotion } from './motion'
 import { StageUp } from './StageUp'
 import { stageUpLine } from './stageUpLine'
 import { STAGE_UP_MS } from './timing'
@@ -65,9 +66,23 @@ export function Flow() {
   useEffect(() => {
     if (!moved.current && step === initialStep.current) return
     moved.current = true
-    ;(document.scrollingElement ?? document.documentElement).scrollTop = 0
+    const page = document.scrollingElement ?? document.documentElement
+    if (page.scrollTop > 0) {
+      if (prefersReducedMotion() || typeof page.scrollTo !== 'function') page.scrollTop = 0
+      else page.scrollTo({ top: 0, behavior: 'smooth' })
+    }
     mainRef.current?.focus({ preventScroll: true })
   }, [step])
+
+  // Which way the new step glides in: from the right going forward, from the left going back.
+  // Set only when the step changes, so typing on a step never restarts its glide.
+  const lastStep = useRef(step)
+  const dirRef = useRef<'forward' | 'back'>('forward')
+  if (step !== lastStep.current) {
+    dirRef.current = step < lastStep.current ? 'back' : 'forward'
+    lastStep.current = step
+  }
+  const dir = dirRef.current
 
   // Stage-up pop: only for a stage reached during this visit.
   const seenStage = useRef(setup.stage)
@@ -105,7 +120,7 @@ export function Flow() {
         )}
         <h1 className="app-name">{APP_NAME}</h1>
       </header>
-      <ProgressBar step={step} />
+      <ProgressBar step={step} stage={setup.stage} />
       {!storageOk && <p className="save-note">{SAVE_BLOCKED_NOTE}</p>}
       <StageUp line={pop} />
       {showPreview && (
@@ -118,7 +133,7 @@ export function Flow() {
       <p className="visually-hidden" aria-live="polite">
         {step >= 3 ? describeCreature(setup, setup.stage) : ''}
       </p>
-      <main ref={mainRef} tabIndex={-1} className="step">
+      <main ref={mainRef} tabIndex={-1} className="step" data-dir={dir}>
         <Step key={step} onNext={onNext} />
       </main>
       <Tip step={step} />

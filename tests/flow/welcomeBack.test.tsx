@@ -29,17 +29,17 @@ describe('welcome back', () => {
     expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
   })
 
-  it('saved progress asks to continue or start over, naming the creature and step', () => {
+  it('saved progress asks to continue or start over, naming the creature and how far it got', () => {
     visitWith(makeSetup({ step: 7, furthestStep: 7 }))
     expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument()
-    expect(screen.getByText(/Juno is waiting on step 7 of 11/)).toBeInTheDocument()
+    expect(screen.getByText(/Juno is growing up and waiting for you/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Start over' })).toBeInTheDocument()
   })
 
   it('before a name is picked, it says "your creature"', () => {
     visitWith(makeSetup({ name: '', step: 4, furthestStep: 4 }))
-    expect(screen.getByText(/Your creature is waiting on step 4 of 11/)).toBeInTheDocument()
+    expect(screen.getByText(/Your creature has just hatched and is waiting for you/)).toBeInTheDocument()
   })
 
   it('Continue opens the saved step', async () => {
