@@ -27,11 +27,12 @@
   - 2026-11-04: Noah pasted the instructions into a Free ChatGPT project on a computer: "it looks good". `MAX_CHARS` stays 1,500.
   - 2026-11-04: welcome-back screen (Noah asked for it), branch `feat/welcome-back`: a new visit with saved progress (furthest step > 1) shows "Welcome back!" with Continue / Start over before the flow mounts. Start over uses the existing erase confirm. A per-tab `sessionStorage` flag (`agentbuilder:seen`) stops it re-asking on reload. Code: `src/flow/WelcomeBack.tsx`; tests: `tests/flow/welcomeBack.test.tsx`, two specs in `e2e/flow-start.spec.ts`.
   - 2026-11-04: the public URL moved to https://agent-builder.eugeneicks.workers.dev (Noah chose it). The old https://agent-builder.hatchahelper.workers.dev went down (Cloudflare 404, error 1042) because the `hatchahelper` workers.dev name belonged to the second Cloudflare account (62e4…), whose Worker Noah deleted. The auto-built Worker in account 1ed8… was always at `eugeneicks`. Live Playwright there: 16/16. Noah updates GoatCounter's site domain and re-sends the link.
-- **In progress:** none.
-- **Next step (exact):** [Assigned: Noah] (0) in GoatCounter, set Site domain to `agent-builder.eugeneicks.workers.dev`; re-send the new link to friends. (1) Android Chrome walkthrough if a friend has an Android phone (skipped for now); (2) optional VoiceOver pass. Every other launch check is done; tick Task 12 when Noah says the optional ones can stay skipped.
+  - 2026-11-04: site moved to its own Cloudflare account `33c47716…` (Noah created it; workers.dev name `drapery-21-land`). Live at https://agent-builder.drapery-21-land.workers.dev, built from `main` (`npm run build`, `npx wrangler deploy`, variables `VITE_GOATCOUNTER_CODE=noah`, `NODE_VERSION=22`). Checked live: Playwright full-flow, a11y, flow-start, smoke 20/20; manifest, service worker, icons load; GoatCounter code present; `breakCreature` stripped. Correction: account `1ed8e6d5…` was never Agent.Builder-only; it also holds `eugeneicks-leaderboard`, which is why its addresses read `eugeneicks`.
+- **In progress:** old account `1ed8e6d5…` still auto-builds `agent-builder` from `main` (at agent-builder.eugeneicks.workers.dev) until Noah disconnects it.
+- **Next step (exact):** [Assigned: Noah] (0) GoatCounter Site domain → `agent-builder.drapery-21-land.workers.dev`; in account `1ed8e6d5…` disconnect the `agent-builder` Worker's Git build (leave `eugeneicks-leaderboard` alone); re-send the new link to friends. (1) Android Chrome walkthrough if a friend has an Android phone (skipped for now); (2) optional VoiceOver pass. Every other launch check is done; tick Task 12 when Noah says the optional ones can stay skipped.
 - **Blockers:** Task 13 (final art) waits on ChatGPT concept sheets and Noah's pick.
 - **Last test result:** 2026-11-04 `npm run test:all` pass (Vitest 551/551, build check 2/2, Playwright 26 passed + 2 project-skipped, tsc clean); live-site Playwright 6/6.
-- **Last commit hash:** `6d1cd91` (merge of PR #10, welcome-back screen).
+- **Last commit hash:** `1d39da0` (merge of PR #11).
 - **Model + timestamp:** Claude Opus 5.5, 2026-11-04 13:00 EST.
 
 <!-- hivemind:auto -->
