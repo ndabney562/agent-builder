@@ -1,21 +1,21 @@
-import { DEFAULT_HEAD, newSetup, STAGE_ORDER } from '../core/constants'
-import type { AppId, BodyType, JobId, Look, Personality, Setup, Stage, StepNumber } from '../core/types'
+import { DEFAULT_HEAD, newSetup, STAGE_ORDER, TOTAL_STEPS } from '../core/constants'
+import type { AppId, BodyType, Look, Personality, Setup, Stage, StepNumber } from '../core/types'
 
 export type Action =
   | { type: 'goTo'; step: StepNumber }
   | { type: 'complete'; step: StepNumber }
   | { type: 'setApp'; app: AppId }
   | { type: 'setBody'; body: BodyType }
-  | { type: 'setJob'; job: JobId }
   | { type: 'setName'; name: string }
   | { type: 'setPersonality'; personality: Partial<Personality> }
   | { type: 'setLook'; look: Partial<Look> }
-  | { type: 'setAnswer'; questionId: string; answer: string }
   | { type: 'setNeverDo'; text: string }
   | { type: 'reset' }
 
+// Growth after finishing a step: egg 3 → hatchling, name 4 → sprout, personality 5 → kid,
+// look 6 → grown, take it home 8 → ready.
 const STEP_STAGE: Partial<Record<StepNumber, Stage>> = {
-  3: 'hatchling', 4: 'sprout', 6: 'kid', 8: 'grown', 10: 'ready',
+  3: 'hatchling', 4: 'sprout', 5: 'kid', 6: 'grown', 8: 'ready',
 }
 export const COLOR_RE = /^#[0-9a-fA-F]{6}$/
 
@@ -30,7 +30,7 @@ export function reducer(state: Setup, action: Action): Setup {
     case 'goTo':
       return { ...state, step: Math.max(1, Math.min(action.step, state.furthestStep)) as StepNumber }
     case 'complete': {
-      const next = Math.min(action.step + 1, 11) as StepNumber
+      const next = Math.min(action.step + 1, TOTAL_STEPS) as StepNumber
       return {
         ...state,
         step: next,
@@ -45,18 +45,12 @@ export function reducer(state: Setup, action: Action): Setup {
       const look = untouched ? { ...state.look, head: DEFAULT_HEAD[action.body] } : state.look
       return { ...state, body: action.body, look }
     }
-    case 'setJob': return { ...state, job: action.job }
     case 'setName': return { ...state, name: action.name }
     case 'setPersonality': return { ...state, personality: { ...state.personality, ...action.personality } }
     case 'setLook': {
       const look = { ...state.look, ...action.look }
       if (action.look.color !== undefined && !COLOR_RE.test(action.look.color)) look.color = state.look.color
       return { ...state, look }
-    }
-    case 'setAnswer': {
-      if (state.job === null) return state
-      const job = state.job
-      return { ...state, about: { ...state.about, [job]: { ...state.about[job], [action.questionId]: action.answer } } }
     }
     case 'setNeverDo': return { ...state, neverDo: action.text }
     case 'reset': return newSetup()

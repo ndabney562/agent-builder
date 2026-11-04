@@ -26,9 +26,9 @@ function renderAt(overrides: Partial<Setup> = {}) {
 }
 const saved = (): Setup | null => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Setup | null
 
-const base = { app: 'chatgpt', body: 'blob', job: 'meal-planner', name: 'Juno', look: { ...newSetup().look, color: '#2f6fe0' } } as const
-const at10 = { ...base, step: 10, furthestStep: 10, stage: 'grown' } as const
-const at11 = { ...base, step: 11, furthestStep: 11, stage: 'ready' } as const
+const base = { app: 'chatgpt', body: 'blob', name: 'Juno', look: { ...newSetup().look, color: '#2f6fe0' } } as const
+const at8 = { ...base, step: 8, furthestStep: 8, stage: 'grown' } as const
+const at9 = { ...base, step: 9, furthestStep: 9, stage: 'ready' } as const
 
 beforeEach(() => {
   localStorage.clear()
@@ -41,7 +41,7 @@ afterEach(() => {
   else delete (navigator as unknown as Record<string, unknown>).clipboard
 })
 
-describe('step 10', () => {
+describe('step 8: take it home', () => {
   it('Download picture draws the Ready form without changing the saved stage', async () => {
     const user = userEvent.setup()
     renderPngMock.mockReset()
@@ -49,7 +49,7 @@ describe('step 10', () => {
     const createObjectURL = vi.fn(() => 'blob:x')
     const revokeObjectURL = vi.fn()
     Object.assign(URL, { createObjectURL, revokeObjectURL })
-    renderAt(at10)
+    renderAt(at8)
     expect(document.querySelector('.creature-preview svg.creature')).toHaveAttribute('data-stage', 'grown')
     await user.click(screen.getByRole('button', { name: 'Download picture' }))
     await waitFor(() => expect(renderPngMock).toHaveBeenCalledTimes(1))
@@ -62,7 +62,7 @@ describe('step 10', () => {
   })
 
   it('shows the four sections in order, each with a lazy how-to picture', () => {
-    renderAt(at10)
+    renderAt(at8)
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(headings).toEqual(['Create the project', 'Paste the instructions', 'Say hi', 'Keep your creature'])
     expect(screen.getByText(/tap New project and name it Juno/)).toBeInTheDocument()
@@ -84,22 +84,22 @@ describe('step 10', () => {
     const user = userEvent.setup()
     const writeText = vi.fn().mockResolvedValue(undefined)
     stubClipboard({ writeText })
-    renderAt(at10)
+    renderAt(at8)
     await user.click(screen.getByRole('button', { name: 'Copy everything' }))
     const text = writeText.mock.calls[0][0] as string
-    const out = assemble({ ...newSetup(), ...at10 })
+    const out = assemble({ ...newSetup(), ...at8 })
     expect(text).toContain(out.instructions)
     expect(text).toContain(out.firstUserMessage)
   })
 
   it('paste step names the phone menu item and the computer one', () => {
-    renderAt(at10)
+    renderAt(at8)
     expect(screen.getByText(/••• menu.*Edit instructions.*Project settings/)).toBeInTheDocument()
   })
 
   it('Looks different? counts once per open and shows the backup path', async () => {
     const user = userEvent.setup()
-    renderAt(at10)
+    renderAt(at8)
     const toggle = screen.getByRole('button', { name: 'Looks different?' })
     expect(toggle).toHaveAttribute('aria-expanded', 'false')
     await user.click(toggle)
@@ -113,27 +113,32 @@ describe('step 10', () => {
     expect(trackMock.mock.calls.filter(([e]) => e.name === 'looks-different')).toHaveLength(1)
   })
 
-  it('Next goes to step 11 and the stage becomes ready', async () => {
+  it('Next goes to step 9 and the stage becomes ready', async () => {
     const user = userEvent.setup()
-    renderAt(at10)
+    renderAt(at8)
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Step 11 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 9 of 9')).toBeInTheDocument()
     expect(saved()?.stage).toBe('ready')
+  })
+
+  it('shows the privacy note', () => {
+    renderAt(at8)
+    expect(screen.getByText(/what you type into ChatGPT goes to OpenAI/)).toHaveTextContent('Never share passwords or account numbers.')
   })
 
   it('missing name shows a short message and a button back to that step instead of crashing', async () => {
     const user = userEvent.setup()
-    renderAt({ ...at10, name: '   ' })
+    renderAt({ ...at8, name: '   ' })
     expect(screen.queryByRole('button', { name: 'Copy instructions' })).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Go back and add a name' }))
-    expect(screen.getByText('Step 5 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 4 of 9')).toBeInTheDocument()
   })
 })
 
-describe('step 11', () => {
+describe('step 9: first chat', () => {
   it('has Copy first message and It worked! counts it-worked', async () => {
     const user = userEvent.setup()
-    renderAt(at11)
+    renderAt(at9)
     expect(screen.getByRole('button', { name: 'Copy first message' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'It worked!' }))
     expect(trackMock).toHaveBeenCalledWith({ name: 'it-worked' })
@@ -142,7 +147,7 @@ describe('step 11', () => {
 
   it('thumbs up counts feedback-up and thanks', async () => {
     const user = userEvent.setup()
-    renderAt(at11)
+    renderAt(at9)
     await user.click(screen.getByRole('button', { name: 'This helped' }))
     expect(trackMock).toHaveBeenCalledWith({ name: 'feedback-up' })
     expect(screen.getByText(/Thanks/)).toBeInTheDocument()
@@ -157,7 +162,7 @@ describe('step 11', () => {
     for (const [label, reason] of reasons) {
       const user = userEvent.setup()
       trackMock.mockClear()
-      renderAt(at11)
+      renderAt(at9)
       expect(screen.queryByRole('button', { name: label })).toBeNull()
       await user.click(screen.getByRole('button', { name: "This didn't help" }))
       for (const [l] of reasons) expect(screen.getByRole('button', { name: l })).toBeInTheDocument()
@@ -170,23 +175,23 @@ describe('step 11', () => {
 
   it('Start over and erase: Cancel keeps everything', async () => {
     const user = userEvent.setup()
-    renderAt(at11)
+    renderAt(at9)
     await user.click(screen.getByRole('button', { name: 'Start over and erase' }))
     const dialog = screen.getByRole('alertdialog')
     await user.click(within(dialog).getByRole('button', { name: 'Cancel' }))
     expect(screen.queryByRole('alertdialog')).toBeNull()
-    expect(screen.getByText('Step 11 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 9 of 9')).toBeInTheDocument()
     expect(saved()?.name).toBe('Juno')
   })
 
   it('Start over and erase: confirming wipes saved data and returns to step 1', async () => {
     const user = userEvent.setup()
-    renderAt(at11)
+    renderAt(at9)
     await user.click(screen.getByRole('button', { name: 'Start over and erase' }))
     const dialog = screen.getByRole('alertdialog')
     expect(dialog).toHaveAccessibleName()
     await user.click(within(dialog).getByRole('button', { name: 'Erase everything' }))
-    expect(screen.getByText('Step 1 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 1 of 9')).toBeInTheDocument()
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
   })
 })

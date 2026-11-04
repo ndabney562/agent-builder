@@ -18,13 +18,15 @@ import { MissingPiece } from './MissingPiece'
 
 const HOWTO = `${import.meta.env.BASE_URL}howto/`
 const PICTURE_SIZE = 512
+export const PRIVACY_NOTE =
+  'Heads up: what you type into ChatGPT goes to OpenAI. To keep it out of training, turn off "Improve the model for everyone" in ChatGPT Settings → Data controls. Never share passwords or account numbers.'
 const PICTURE_ERROR = "Couldn't make the picture this time. You can take a screenshot of your creature instead."
 
 function HowTo({ file, alt }: { file: string; alt: string }) {
   return <img className="howto-img" src={`${HOWTO}${file}`} alt={alt} width={360} height={240} loading="lazy" />
 }
 
-export function Step10Home({ onNext }: StepProps) {
+export function Step08Home({ onNext }: StepProps) {
   const { setup } = useSetup()
   const out = tryAssemble(setup)
   const [lookOpen, setLookOpen] = useState(false)
@@ -69,6 +71,7 @@ export function Step10Home({ onNext }: StepProps) {
     <section>
       <h2 className="step-title">Take {name} home</h2>
       <p className="step-lead">Four quick steps in ChatGPT. Keep this page open while you go.</p>
+      <p className="privacy-note">{PRIVACY_NOTE}</p>
 
       <ol className="home-steps">
         <li className="home-step">

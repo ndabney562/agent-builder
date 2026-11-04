@@ -28,8 +28,8 @@ function markSeen(): void {
 /** How far along, in growth words rather than step numbers. */
 export function howFar(step: number): string {
   if (step <= 3) return 'is still in its egg, waiting for you'
-  if (step <= 5) return 'has just hatched and is waiting for you'
-  if (step <= 8) return 'is growing up and waiting for you'
+  if (step <= 4) return 'has just hatched and is waiting for you'
+  if (step <= 6) return 'is growing up and waiting for you'
   return 'is almost ready to go home'
 }
 

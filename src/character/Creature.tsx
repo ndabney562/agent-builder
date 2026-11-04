@@ -5,7 +5,7 @@ import type { Setup, Stage } from '../core/types'
 import { describeCreature } from './describe'
 import {
   ACCESSORIES, Arms, BADGE, BodyShape, Bubble, BROWS, ClosedEyes, Egg, EYES, faceInk, HEADS, MOUTHS,
-  PATTERNS, PROPS, Sparkle, SPARKLE_SPOTS, TAILS,
+  PATTERNS, Sparkle, SPARKLE_SPOTS, TAILS,
 } from './parts'
 import { GROUND, POSES, type Anchor, type Pose } from './poses'
 
@@ -13,6 +13,8 @@ const atLeast = (stage: Stage, min: Stage) => STAGE_ORDER.indexOf(stage) >= STAG
 
 const BOUNCE = { playful: '0.8s', middle: '1.4s', serious: '2.4s' } as const
 const EYE_SCALE = { playful: 1.15, middle: 1, serious: 0.8 } as const
+/** Sparkles around a grown creature. */
+const SPARKLE_COUNT = 3
 const BUBBLE_SCALE = { brief: 0.7, middle: 1, detailed: 1.3 } as const
 
 // Growing between stages: the same transform as an inline style lets CSS animate it.
@@ -70,9 +72,7 @@ export function Creature({ setup, stage, id, reveal, thumb, frame }: { setup: Se
 
   const pose = POSES[body][st]
   const name = cleanText(setup.name, NAME_MAX)
-  const job = setup.job
-  const answers = job ? Object.values(setup.about[job] ?? {}).filter((v) => v.trim() !== '').length : 0
-  const sparkles = atLeast(st, 'grown') ? Math.min(answers, 6) : 0
+  const sparkles = atLeast(st, 'grown') ? SPARKLE_COUNT : 0
   const Tail = TAILS[look.tail]
   const Pattern = PATTERNS[look.pattern]
   const Eyes = EYES[look.eyes]
@@ -80,7 +80,6 @@ export function Creature({ setup, stage, id, reveal, thumb, frame }: { setup: Se
   const Mouth = MOUTHS[personality.directness]
   const Head = HEADS[look.head]
   const Accessory = ACCESSORIES[look.accessory]
-  const Prop = job ? PROPS[job] : null
   const ink = faceInk(body, look.color)
   const bodyTransform = `translate(${GROUND[0]} ${GROUND[1]}) scale(${pose.size}) translate(${-GROUND[0]} ${-GROUND[1]})`
   const bodyStyle = { transform: `translate(${GROUND[0]}px, ${GROUND[1]}px) scale(${pose.size}) translate(${-GROUND[0]}px, ${-GROUND[1]}px)`, transition: GROW } as CSSProperties
@@ -116,7 +115,6 @@ export function Creature({ setup, stage, id, reveal, thumb, frame }: { setup: Se
           <g data-layer="arms" className="creature-in" transform={bodyTransform} style={bodyStyle}><Arms body={body} color={look.color} /></g>
         )}
         <At pose={pose} anchor="accessory" layer="accessory" appear><Accessory /></At>
-        {Prop && atLeast(st, 'sprout') && <At pose={pose} anchor="prop" layer="prop" appear><Prop /></At>}
         {atLeast(st, 'ready') && <At pose={pose} anchor="badge" layer="badge" appear><BADGE /></At>}
         {name && showNameTag && (
           <At pose={pose} anchor="nameTag" layer="nameTag" appear>

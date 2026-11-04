@@ -84,10 +84,10 @@ describe('CopyButton', () => {
   })
 })
 
-describe('step 10 Copy instructions', () => {
+describe('step 8 Copy instructions', () => {
   const at10: Setup = {
     ...newSetup(),
-    app: 'chatgpt', body: 'blob', job: 'meal-planner', name: 'Juno', stage: 'grown', step: 10, furthestStep: 10,
+    app: 'chatgpt', body: 'blob', name: 'Juno', stage: 'grown', step: 8, furthestStep: 8,
   }
   const renderAt10 = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(at10))

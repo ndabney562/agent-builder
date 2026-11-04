@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { DIRECTNESS, LENGTHS, TONES } from '../../core/constants'
+import { DIRECTNESS, LENGTHS, NEVER_DO_MAX, TONES } from '../../core/constants'
 import type { Personality } from '../../core/types'
 import { useSetup } from '../../state/SetupContext'
 import type { StepProps } from '../Flow'
@@ -47,13 +47,28 @@ function Slider({ row }: { row: Row<keyof Personality> }) {
   )
 }
 
-export function Step06Personality({ onNext }: StepProps) {
+export function Step05Personality({ onNext }: StepProps) {
+  const { setup, dispatch } = useSetup()
+  const neverId = useId()
   return (
     <section>
       <h2 className="step-title">Pick its personality</h2>
       <p className="step-lead">Slide each one to the spot you like. You can change this later.</p>
       <div className="slider-list">
         {ROWS.map((r) => <Slider key={r.key} row={r} />)}
+      </div>
+      <div className="never-do">
+        <label htmlFor={neverId} className="field-label">Never do this (optional)</label>
+        <p className="field-hint">A line it should never cross, like "never use bad language".</p>
+        <textarea
+          id={neverId}
+          className="text-input text-area"
+          maxLength={NEVER_DO_MAX}
+          rows={3}
+          placeholder="Anything it should never do"
+          value={setup.neverDo}
+          onChange={(e) => dispatch({ type: 'setNeverDo', text: e.target.value })}
+        />
       </div>
       <button type="button" className="btn btn-primary" onClick={onNext}>Next</button>
     </section>

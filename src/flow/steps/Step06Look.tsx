@@ -40,7 +40,7 @@ function thumbBox(body: BodyType, key: PartKey): string {
   }
 }
 
-export function Step07Look({ onNext }: StepProps) {
+export function Step06Look({ onNext }: StepProps) {
   const { setup, dispatch } = useSetup()
   const colorId = useId()
   const baseId = useId()
@@ -101,7 +101,7 @@ export function Step07Look({ onNext }: StepProps) {
                   <span className="look-thumb" aria-hidden="true">
                     <CreatureBoundary body={setup.body}>
                       <Creature
-                        setup={{ ...setup, name: '', job: null, about: {}, look: { ...setup.look, [group.key]: o } }}
+                        setup={{ ...setup, name: '', look: { ...setup.look, [group.key]: o } }}
                         stage="grown"
                         id={`${baseId}-${group.key}-${o}`}
                         thumb={thumbBox(body, group.key)}

@@ -1,6 +1,6 @@
 import type { FC, ReactNode } from 'react'
 import type {
-  AccessoryId, BodyType, Directness, EyeId, HeadPartId, JobId, PatternId, TailId,
+  AccessoryId, BodyType, Directness, EyeId, HeadPartId, PatternId, TailId,
 } from '../core/types'
 
 // Final art: sticker style (thick dark outlines, flat color). Every part draws around its
@@ -269,16 +269,7 @@ export const ACCESSORIES: Record<AccessoryId, FC> = {
   ),
 }
 
-// ---- Job props and badges ----
-export const PROPS: Record<JobId, FC> = {
-  'message-drafter': () => (<g {...S}><rect x="-30" y="-20" width="60" height="42" rx="6" fill="#fff" /><path d="M-30 -20 L0 6 L30 -20" fill="none" /></g>),
-  'meal-planner': () => (<g {...S}><path d="M-14 -34 V30" fill="none" /><path d="M-26 -34 V-12 Q-14 -2 -2 -12 V-34" fill="none" /><ellipse cx="16" cy="-14" rx="10" ry="18" fill="#fff" /><path d="M16 4 V30" fill="none" /></g>),
-  'study-buddy': () => (<g {...S}><rect x="-28" y="-30" width="56" height="62" rx="6" fill="#7aa7ff" /><path d="M-16 -16 H16 M-16 -2 H10" fill="none" strokeWidth="5" /></g>),
-  'week-planner': () => (<g {...S}><rect x="-30" y="-28" width="60" height="58" rx="6" fill="#fff" /><rect x="-30" y="-28" width="60" height="16" rx="6" fill="#ff7a7a" /><path d="M-14 4 H-6 M6 4 H14 M-14 18 H-6" fill="none" strokeWidth="5" /></g>),
-  'conversation-rehearser': () => (<g {...S}><path d="M-32 -26 H26 Q32 -26 32 -20 V6 Q32 12 26 12 H-4 L-22 28 V12 H-32 Q-38 12 -38 6 V-20 Q-38 -26 -32 -26 Z" fill="#fff" /></g>),
-  'workout-planner': () => (<g {...S}><path d="M-30 0 H30" fill="none" strokeWidth="9" /><rect x="-40" y="-20" width="16" height="40" rx="5" fill="#555" /><rect x="24" y="-20" width="16" height="40" rx="5" fill="#555" /></g>),
-}
-
+// ---- Badge ----
 const STAR = 'M0 -24 L7 -8 L24 -7 L11 4 L15 21 L0 12 L-15 21 L-11 4 L-24 -7 L-7 -8 Z'
 export const BADGE: FC = () => (
   <g>

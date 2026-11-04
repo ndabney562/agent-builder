@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test'
 
 export const PHONE_WIDTH = 360
 
-export const progress = (page: Page, n: number) => page.getByText(`Step ${n} of 11`, { exact: true })
+export const progress = (page: Page, n: number) => page.getByText(`Step ${n} of 9`, { exact: true })
 
 /** The page is no wider than the screen, so nothing scrolls sideways. */
 export async function noHorizontalScroll(page: Page) {
@@ -32,17 +32,15 @@ export async function stubCounts(page: Page) {
 
 export interface Walk {
   body: 'blob' | 'robot'
-  /** Visible job card title, e.g. "Week planner". */
-  job: string
   name: string
-  /** About-you answers keyed by question text (exact label). */
-  about?: Record<string, string>
+  /** Optional "Never do this" text, typed on the personality step. */
+  neverDo?: string
 }
 
-export const DEFAULT_WALK: Walk = { body: 'robot', job: 'Study buddy', name: 'Juno' }
+export const DEFAULT_WALK: Walk = { body: 'robot', name: 'Juno' }
 
 /**
- * Walks the flow from step 1 up to `target` (1–11) through the UI.
+ * Walks the flow from step 1 up to `target` (1–9) through the UI.
  * `onStep(n)` runs once each step n is on screen, before leaving it.
  */
 export async function walkTo(
@@ -69,31 +67,21 @@ export async function walkTo(
   if (await at(3)) return
   await page.getByRole('button', { name: new RegExp(`${walk.body} egg`, 'i') }).click()
 
-  if (await at(4)) return
-  await page.getByRole('button', { name: new RegExp(`^${walk.job}`) }).click()
-
-  await expect(progress(page, 5)).toBeVisible()
+  await expect(progress(page, 4)).toBeVisible()
   await page.getByLabel(/name/i).fill(walk.name)
-  await onStep?.(5)
-  if (5 >= target) return
+  await onStep?.(4)
+  if (4 >= target) return
   await page.getByRole('button', { name: 'Next' }).click()
 
-  for (const n of [6, 7, 8, 9, 10]) {
+  for (const n of [5, 6, 7, 8]) {
     await expect(progress(page, n)).toBeVisible()
-    if (n === 8) {
-      for (const [question, answer] of Object.entries(walk.about ?? {})) {
-        const input = page.getByLabel(question, { exact: true })
-        // Later questions sit under "More about me".
-        if (!(await input.isVisible())) await page.getByText(/^More about me/).click()
-        await input.fill(answer)
-      }
-    }
+    if (n === 5 && walk.neverDo) await page.getByLabel('Never do this (optional)').fill(walk.neverDo)
     await onStep?.(n)
     if (n >= target) return
     await page.getByRole('button', { name: 'Next', exact: true }).click()
   }
 
-  await at(11)
+  await at(9)
 }
 
 /** Waits for one-off animations (step slide-in, part fade-in) to end, e.g. before an axe scan. */

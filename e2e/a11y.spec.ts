@@ -2,12 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { settle, walkTo, type Walk } from './helpers.ts'
 
-const WALK: Walk = {
-  body: 'blob',
-  job: 'Week planner',
-  name: 'Pip',
-  about: { 'How long is a typical shift?': '8 hours' },
-}
+const WALK: Walk = { body: 'blob', name: 'Pip', neverDo: 'No spoilers' }
 
 // String form: the e2e tsconfig has no DOM types.
 const animationNames = (page: Page, selector: string) =>
@@ -15,9 +10,9 @@ const animationNames = (page: Page, selector: string) =>
     `[...document.querySelectorAll(${JSON.stringify(selector)})].map((el) => getComputedStyle(el).animationName)`,
   )
 
-test('no serious or critical axe violations on any of the 11 steps', async ({ page }) => {
+test('no serious or critical axe violations on any of the 9 steps', async ({ page }) => {
   const found: Record<number, string[]> = {}
-  await walkTo(page, 11, WALK, async (n) => {
+  await walkTo(page, 9, WALK, async (n) => {
     await settle(page)
     const { violations } = await new AxeBuilder({ page }).analyze()
     const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')

@@ -4,12 +4,11 @@ import type { Setup } from '../../src/core/types'
 export function makeSetup(overrides: Partial<Setup> = {}): Setup {
   return {
     ...newSetup(),
-    step: 9,
-    furthestStep: 9,
+    step: 7,
+    furthestStep: 7,
     stage: 'grown',
     app: 'chatgpt',
     body: 'blob',
-    job: 'meal-planner',
     name: 'Juno',
     ...overrides,
   }

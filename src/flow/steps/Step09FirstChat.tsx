@@ -16,7 +16,7 @@ const REASONS: Array<[FeedbackReason, string]> = [
   ['didnt-act-right', "It didn't act right"],
 ]
 
-export function Step11FirstChat(_props: StepProps) {
+export function Step09FirstChat(_props: StepProps) {
   const { setup, dispatch } = useSetup()
   const out = tryAssemble(setup)
   const [worked, setWorked] = useState(false)

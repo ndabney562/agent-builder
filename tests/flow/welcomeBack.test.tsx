@@ -30,7 +30,7 @@ describe('welcome back', () => {
   })
 
   it('saved progress asks to continue or start over, naming the creature and how far it got', () => {
-    visitWith(makeSetup({ step: 7, furthestStep: 7 }))
+    visitWith(makeSetup({ step: 6, furthestStep: 6 }))
     expect(screen.getByRole('heading', { name: /welcome back/i })).toBeInTheDocument()
     expect(screen.getByText(/Juno is growing up and waiting for you/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument()
@@ -43,7 +43,7 @@ describe('welcome back', () => {
   })
 
   it('Continue opens the saved step', async () => {
-    visitWith(makeSetup({ step: 5, furthestStep: 5, stage: 'sprout' }))
+    visitWith(makeSetup({ step: 4, furthestStep: 4, stage: 'hatchling' }))
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     expect(screen.queryByRole('heading', { name: /welcome back/i })).toBeNull()
     expect(screen.getByRole('textbox')).toHaveValue('Juno')
@@ -68,7 +68,7 @@ describe('welcome back', () => {
   })
 
   it('a reload in the same tab does not ask again', async () => {
-    const first = visitWith(makeSetup({ step: 5, furthestStep: 5, stage: 'sprout' }))
+    const first = visitWith(makeSetup({ step: 4, furthestStep: 4, stage: 'hatchling' }))
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
     first.unmount()
     render(<App />)
@@ -84,7 +84,7 @@ describe('welcome back', () => {
       return realGet.call(this, key)
     })
     try {
-      visitWith(makeSetup({ step: 5, furthestStep: 5, stage: 'sprout' }))
+      visitWith(makeSetup({ step: 4, furthestStep: 4, stage: 'hatchling' }))
       await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
       expect(screen.getByRole('textbox')).toHaveValue('Juno')
     } finally {

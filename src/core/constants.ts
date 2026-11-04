@@ -1,18 +1,16 @@
 import type {
-  AccessoryId, BodyType, Directness, EyeId, HeadPartId, JobId, Length,
+  AccessoryId, BodyType, Directness, EyeId, HeadPartId, Length,
   PatternId, Personality, Look, Setup, Stage, TailId, Tone,
 } from './types.ts'
 
 export const APP_NAME = 'Agent.Builder'
 export const MAX_CHARS = 1500
 export const NAME_MAX = 20
-export const ANSWER_MAX = 80
 export const NEVER_DO_MAX = 200
-export const TEMPLATE_VERSION = 'jobs v1.0'
+export const TEMPLATE_VERSION = 'general v2.0'
 
-export const JOB_IDS = [
-  'message-drafter', 'meal-planner', 'study-buddy', 'week-planner', 'conversation-rehearser', 'workout-planner',
-] as const satisfies readonly JobId[]
+/** Steps in the flow: landing, app, egg, name, personality, look, meet, take it home, first chat. */
+export const TOTAL_STEPS = 9
 /** Growth stages in order. Stages never go backward. */
 export const STAGE_ORDER = ['egg', 'hatchling', 'sprout', 'kid', 'grown', 'ready'] as const satisfies readonly Stage[]
 export const BODY_TYPES = ['blob', 'robot'] as const satisfies readonly BodyType[]
@@ -39,17 +37,15 @@ export const DEFAULT_HEAD: Record<BodyType, HeadPartId> = { blob: 'round-ears', 
 
 export function newSetup(): Setup {
   return {
-    version: 1,
+    version: 2,
     step: 1,
     furthestStep: 1,
     stage: 'egg',
     app: null,
     body: null,
-    job: null,
     name: '',
     personality: { ...DEFAULT_PERSONALITY },
     look: { ...DEFAULT_LOOK },
-    about: {},
     neverDo: '',
   }
 }

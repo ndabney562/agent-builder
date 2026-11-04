@@ -5,7 +5,6 @@ import App from '../../src/App'
 import { track } from '../../src/analytics/track'
 import { newSetup } from '../../src/core/constants'
 import type { Setup } from '../../src/core/types'
-import { JOBS } from '../../src/templates/schema'
 import { STORAGE_KEY } from '../../src/state/persist'
 
 vi.mock('../../src/analytics/track', () => ({ track: vi.fn(), initAnalytics: vi.fn() }))
@@ -20,11 +19,10 @@ function renderAt(overrides: Partial<Setup> = {}) {
 }
 const saved = (): Setup => JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null') as Setup
 
-const base = { app: 'chatgpt', body: 'blob', job: 'meal-planner', name: 'Juno', stage: 'sprout' } as const
-const at6 = { ...base, step: 6, furthestStep: 6 } as const
-const at7 = { ...base, step: 7, furthestStep: 7, stage: 'kid' } as const
-const at8 = { ...base, step: 8, furthestStep: 8, stage: 'kid' } as const
-const at9 = { ...base, step: 9, furthestStep: 9, stage: 'grown' } as const
+const base = { app: 'chatgpt', body: 'blob', name: 'Juno', stage: 'sprout' } as const
+const at5 = { ...base, step: 5, furthestStep: 5 } as const
+const at6 = { ...base, step: 6, furthestStep: 6, stage: 'kid' } as const
+const at7 = { ...base, step: 7, furthestStep: 7, stage: 'grown' } as const
 
 const bounce = () => document.querySelector('svg.creature')?.getAttribute('style') ?? ''
 
@@ -34,9 +32,9 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
-describe('step 6', () => {
+describe('step 5: personality', () => {
   it('has three labelled range sliders with end labels', () => {
-    renderAt(at6)
+    renderAt(at5)
     for (const name of [/playful or serious/i, /brief or detailed/i, /gentle or blunt/i]) {
       const s = screen.getByRole('slider', { name })
       expect(s).toHaveAttribute('min', '0')
@@ -49,7 +47,7 @@ describe('step 6', () => {
   })
 
   it('gentle or blunt slider changes the face on the creature, without changing the stage', () => {
-    renderAt(at6)
+    renderAt(at5)
     const preview = () => document.querySelector('.creature-preview svg.creature')
     expect(preview()).toHaveAttribute('data-stage', 'sprout')
     const face = () => {
@@ -67,7 +65,7 @@ describe('step 6', () => {
   })
 
   it('tone slider to 0 stores playful, speeds the bounce and updates aria-valuetext', () => {
-    renderAt(at6)
+    renderAt(at5)
     const slider = screen.getByRole('slider', { name: /playful or serious/i })
     expect(slider).toHaveAttribute('aria-valuetext', 'In the middle')
     fireEvent.change(slider, { target: { value: '0' } })
@@ -80,26 +78,40 @@ describe('step 6', () => {
   })
 
   it('length and directness sliders map 0/1/2 to the arrays', () => {
-    renderAt(at6)
+    renderAt(at5)
     fireEvent.change(screen.getByRole('slider', { name: /brief or detailed/i }), { target: { value: '2' } })
     fireEvent.change(screen.getByRole('slider', { name: /gentle or blunt/i }), { target: { value: '0' } })
     expect(saved().personality.length).toBe('detailed')
     expect(saved().personality.directness).toBe('gentle')
   })
 
-  it('Next moves to step 7 and the stage becomes kid', async () => {
+  it('has an optional never-do box, limited to 200 characters, that saves as you type', async () => {
     const user = userEvent.setup()
-    renderAt(at6)
+    renderAt(at5)
+    const box = screen.getByLabelText('Never do this (optional)')
+    expect(box).toHaveAttribute('maxLength', '200')
+    await user.type(box, 'No jokes')
+    expect(saved().neverDo).toBe('No jokes')
+  })
+
+  it('asks nothing about the user', () => {
+    renderAt(at5)
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
+  })
+
+  it('Next moves to step 6 and the stage becomes kid', async () => {
+    const user = userEvent.setup()
+    renderAt(at5)
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Step 7 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 6 of 9')).toBeInTheDocument()
     expect(saved().stage).toBe('kid')
   })
 })
 
-describe('step 7', () => {
+describe('step 6: look', () => {
   it('shows one part at a time as tabs, with a picture for every option', async () => {
     const user = userEvent.setup()
-    renderAt(at7)
+    renderAt(at6)
     const tabs = screen.getAllByRole('tab').map((t) => t.textContent)
     expect(tabs).toEqual(['Eyes', 'Head', 'Tail', 'Pattern', 'Accessory', 'Color'])
     expect(screen.getByRole('tab', { name: 'Eyes' })).toHaveAttribute('aria-selected', 'true')
@@ -111,7 +123,7 @@ describe('step 7', () => {
 
   it('arrow keys move between parts', async () => {
     const user = userEvent.setup()
-    renderAt(at7)
+    renderAt(at6)
     screen.getByRole('tab', { name: 'Eyes' }).focus()
     await user.keyboard('{ArrowRight}')
     expect(screen.getByRole('tab', { name: 'Head' })).toHaveFocus()
@@ -122,7 +134,7 @@ describe('step 7', () => {
 
   it('choosing options dispatches setLook and updates the live preview', async () => {
     const user = userEvent.setup()
-    renderAt(at7)
+    renderAt(at6)
     await user.click(screen.getByRole('radio', { name: 'Sleepy eyes' }))
     await user.click(screen.getByRole('tab', { name: 'Head' }))
     await user.click(screen.getByRole('radio', { name: 'Cat ears' }))
@@ -138,7 +150,7 @@ describe('step 7', () => {
 
   it('color swatches and the any-color picker update the look', async () => {
     const user = userEvent.setup()
-    renderAt(at7)
+    renderAt(at6)
     await user.click(screen.getByRole('tab', { name: 'Color' }))
     await user.click(screen.getByRole('radio', { name: 'Navy' }))
     expect(saved().look.color).toBe('#24346B')
@@ -146,106 +158,33 @@ describe('step 7', () => {
     expect(saved().look.color).toBe('#ff0000')
   })
 
-  it('Next moves to step 8 and keeps the kid stage', async () => {
+  it('Next moves to step 7 and the stage becomes grown', async () => {
+    const user = userEvent.setup()
+    renderAt(at6)
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(screen.getByText('Step 7 of 9')).toBeInTheDocument()
+    expect(saved().stage).toBe('grown')
+    expect(screen.getByRole('status')).toHaveTextContent('Juno has a new look!')
+  })
+})
+
+describe('step 7: meet', () => {
+  it('shows summary bullets, no second creature', () => {
+    renderAt(at7)
+    expect(document.querySelectorAll('svg.creature')).toHaveLength(1)
+    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
+    expect(screen.getByText('Starts out knowing nothing about you, and gets to know you as you chat')).toBeInTheDocument()
+  })
+
+  it('does not crash with no name', () => {
+    renderAt({ ...at7, name: '' })
+    expect(screen.getByRole('heading', { name: 'Meet your helper' })).toBeInTheDocument()
+  })
+
+  it('Next goes to step 8', async () => {
     const user = userEvent.setup()
     renderAt(at7)
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Step 8 of 11')).toBeInTheDocument()
-    expect(saved().stage).toBe('kid')
-  })
-})
-
-describe('step 8', () => {
-  it('shows one field per question with maxLength 80, and never-do with 200', () => {
-    renderAt(at8)
-    for (const q of JOBS['meal-planner'].aboutQuestions) {
-      const f = screen.getByLabelText(q.question)
-      expect(f).toHaveAttribute('maxLength', '80')
-      expect(f).toHaveAttribute('placeholder', q.placeholder)
-    }
-    expect(screen.getByLabelText('Never do this')).toHaveAttribute('maxLength', '200')
-  })
-
-  it('shows the privacy note', () => {
-    renderAt(at8)
-    expect(
-      screen.getByText(
-        'Heads up: what you paste into ChatGPT goes to OpenAI. To keep it out of training, turn off "Improve the model for everyone" in ChatGPT Settings → Data controls. Skip health details, passwords and account numbers.',
-      ),
-    ).toBeInTheDocument()
-  })
-
-  it('typing stores raw answers under the job and never-do text', async () => {
-    const user = userEvent.setup()
-    renderAt(at8)
-    await user.type(screen.getByLabelText('How many people are you feeding?'), 'two')
-    await user.type(screen.getByLabelText('Never do this'), 'No jokes')
-    expect(saved().about['meal-planner']?.people).toBe('two')
-    expect(saved().neverDo).toBe('No jokes')
-  })
-
-  it('Next works with every field empty and moves to grown', async () => {
-    const user = userEvent.setup()
-    renderAt(at8)
-    const next = screen.getByRole('button', { name: 'Next' })
-    expect(next).toBeEnabled()
-    await user.click(next)
-    expect(screen.getByText('Step 9 of 11')).toBeInTheDocument()
-    expect(saved().stage).toBe('grown')
-  })
-
-  it('Skip also moves on', async () => {
-    const user = userEvent.setup()
-    renderAt(at8)
-    await user.click(screen.getByRole('button', { name: 'Skip for now' }))
-    expect(screen.getByText('Step 9 of 11')).toBeInTheDocument()
-  })
-})
-
-describe('step 9', () => {
-  const qs = JOBS['meal-planner'].aboutQuestions
-  const worst = {
-    ...at9,
-    name: 'W'.repeat(20),
-    personality: { tone: 'playful', length: 'detailed', directness: 'blunt' },
-    about: { 'meal-planner': Object.fromEntries(qs.map((q) => [q.id, 'x'.repeat(80)])) },
-    neverDo: 'n'.repeat(200),
-  } as const
-
-  it('shows summary bullets, no second creature', () => {
-    renderAt(at9)
-    expect(document.querySelectorAll('svg.creature')).toHaveLength(1)
-    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
-    expect(screen.queryByText(/didn't fit/)).toBeNull()
-  })
-
-  it('lists answers that did not fit', () => {
-    renderAt(worst)
-    expect(screen.getByText("Some answers didn't fit and were left out:")).toBeInTheDocument()
-    expect(screen.getByText('Budget')).toBeInTheDocument()
-    expect(screen.getByText('Kitchen gear')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Edit answers' })).toBeInTheDocument()
-  })
-
-  it('Edit answers goes back to step 8', async () => {
-    const user = userEvent.setup()
-    renderAt({ ...worst, step: 8, furthestStep: 8 })
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Step 9 of 11')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Edit answers' }))
-    expect(await screen.findByText('Step 8 of 11')).toBeInTheDocument()
-  })
-
-  it('does not crash when assemble would throw (no name)', () => {
-    renderAt({ ...at9, name: '' })
-    expect(screen.getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
-    expect(screen.queryByText(/didn't fit/)).toBeNull()
-  })
-
-  it('Next goes to step 10', async () => {
-    const user = userEvent.setup()
-    renderAt(at9)
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Step 10 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 8 of 9')).toBeInTheDocument()
   })
 })

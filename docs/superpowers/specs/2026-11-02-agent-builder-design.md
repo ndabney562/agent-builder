@@ -2,6 +2,11 @@
 
 *Approved in chat 2026-11-02, section by section. Working name; rename anytime. Status: approved by Noah 2026-11-02. After approval, the next step is the implementation plan (superpowers `writing-plans`).*
 
+## Change 2026-11-04: general helper (Noah)
+- No job step and no about-you step. The helper is a general personal assistant that starts knowing nothing and learns from chatting and its surroundings (project files, past chats, ChatGPT memory). Its first message introduces itself and asks 2-3 short questions.
+- The flow is 9 steps: landing, app, egg, name, personality (with optional "Never do this"), look, meet, take it home, first chat. No job props; a grown creature gets 3 sparkles.
+- Instructions: `src/templates/data/common.json`, footer `[general v2.0]`, still within 1,500 characters. Saves move from version 1 to 2 (steps renumbered; job and answers dropped). Sections below that mention jobs or about-you are kept as history.
+
 ## Verdict
 - A free website where absolute beginners hatch and raise a cartoon creature that becomes their personal AI helper inside ChatGPT, in under 10 minutes.
 - Accuracy first: every setup comes from tested templates, not live AI generation.
