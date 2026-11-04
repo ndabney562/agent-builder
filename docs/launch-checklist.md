@@ -6,9 +6,9 @@ Run on the deployed preview URL before every release. Automated part: `BASE_URL=
 - [x] Re-check ChatGPT Projects steps and screenshots against the live app (iPhone ChatGPT app, 2026-11-04; Android not checked).
 - [ ] Full 162-setup behavior run passes the bar.
 - [x] iPhone Safari walkthrough (Noah, 2026-11-04: all good).
-- [ ] Android Chrome walkthrough. Skipped 2026-11-04: Noah has no Android phone. Only the automated Playwright Android run (Chromium emulating a phone) covers it. Do it if a friend has one.
+- [ ] Android Chrome walkthrough. Skipped 2026-11-04: Noah has no Android phone. Only the automated Playwright Android run (Chromium emulating a phone) covers it. Do it if a friend has one. Noah OK'd launching without it (2026-11-04).
 - [x] Reduced motion check (Playwright on the live site, 2026-11-04).
-- [ ] Screen reader check (axe passes on all 11 steps live; a real VoiceOver/TalkBack pass is still to do).
+- [ ] Screen reader check (axe passes on all 11 steps live; a real VoiceOver/TalkBack pass is still to do; Noah OK'd launching without it, 2026-11-04).
 - [x] Usage counts arrive and contain no personal text (Noah checked the dashboard, 2026-11-04).
 
 ## Also
