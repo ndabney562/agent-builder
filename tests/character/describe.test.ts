@@ -18,15 +18,15 @@ describe('describeCreature', () => {
     expect(describeCreature({ ...newSetup(), body: 'robot' }, 'egg')).toBe('A robot egg, waiting to hatch.')
   })
   it('describes a hatchling with closed eyes and its look parts', () => {
-    expect(describeCreature(makeSetup(), 'hatchling')).toBe('A small teal blob with its eyes closed and round ears.')
+    expect(describeCreature(makeSetup(), 'hatchling')).toBe('A small white blob with its eyes closed and round ears.')
     const s = makeSetup({ look: { ...DEFAULT_LOOK, tail: 'curly', accessory: 'scarf', pattern: 'spots' } })
     expect(describeCreature(s, 'hatchling')).toBe(
-      'A small teal blob with its eyes closed, round ears and a curly tail, wearing a scarf. It has spots.',
+      'A small white blob with its eyes closed, round ears and a curly tail, wearing a scarf. It has spots.',
     )
   })
   it('omits tail, accessory, prop and name when not visible or empty', () => {
     const s = makeSetup({ name: '   ', look: { ...DEFAULT_LOOK, head: 'double-antenna' } })
-    expect(describeCreature(s, 'kid')).toBe('A teal blob with round eyes and two antennae. It holds a fork and spoon.')
+    expect(describeCreature(s, 'kid')).toBe('A white blob with round eyes and two antennae. It holds a fork and spoon.')
     expect(describeCreature(makeSetup(), 'sprout')).not.toContain('name tag')
   })
 })

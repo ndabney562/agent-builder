@@ -150,7 +150,8 @@ body { background: var(--paper); overflow-wrap: anywhere; }
   100% { transform: scale(1); }
 }
 
-.creature-preview { width: min(200px, 60vw); margin: 0 auto; }
+.creature-preview { width: min(280px, 74vw); margin: 0 auto; }
+.creature-preview .creature { aspect-ratio: 512 / 404; }
 
 .step:focus { outline: none; }
 .step-title { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.25; }
@@ -333,6 +334,39 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .pick-option:has(input:checked) { border-color: var(--accent); background: var(--soft); }
 .pick-option:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 .pick-option input { width: 20px; height: 20px; accent-color: var(--accent); }
+/* Look step: one part at a time, as picture choices. */
+.look-tabs {
+  display: flex; gap: 6px; overflow-x: auto; padding: 2px 2px 6px; margin: 0 -2px 10px;
+  scrollbar-width: none;
+}
+.look-tabs::-webkit-scrollbar { display: none; }
+.look-tab {
+  flex: 0 0 auto; min-height: 44px; padding: 0 14px;
+  border: 2px solid var(--edge); border-radius: 999px; background: var(--card);
+  color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+.look-tab[aria-selected='true'] { background: var(--ink); border-color: var(--ink); color: #ffffff; }
+.look-tab:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.look-panel { margin-bottom: 16px; }
+.look-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.look-option, .swatch {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  min-height: 44px; padding: 8px 4px; border: 2px solid var(--edge); border-radius: 14px;
+  background: var(--card); text-align: center; cursor: pointer;
+}
+.look-option:has(input:checked), .swatch:has(input:checked) {
+  border-color: var(--outline); background: var(--soft); box-shadow: 0 3px 0 var(--outline);
+}
+.look-option:has(input:focus-visible), .swatch:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* The real radio stays for keyboards and screen readers; the picture is what you see. */
+.look-radio { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.look-thumb { display: block; width: 100%; max-width: 84px; }
+.look-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+.creature-thumb *, .creature-thumb { animation: none !important; transition: none !important; }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.swatch-dot { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--outline); }
+.any-color { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.any-color.is-picked .color-input { border-color: var(--outline); box-shadow: 0 3px 0 var(--outline); }
 .color-input { width: 100%; min-height: 48px; padding: 2px; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); }
 
 .about-form { display: flex; flex-direction: column; gap: 14px; }
@@ -457,3 +491,11 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) {
   .celebrate { animation: none !important; }
 }
+.help-text { margin: 4px 0 0; }
+.about-intro { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.about-intro .step-lead { flex: 1 1 180px; }
+.btn-skip { padding: 0; font-weight: 600; }
+.about-more { margin-top: 0; }
+.about-more > .about-form { margin-top: 8px; }
+.about-boundary { padding-top: 14px; border-top: 2px dashed var(--line); }
+.field-hint { margin: 0; color: var(--muted); font-size: 0.92rem; }

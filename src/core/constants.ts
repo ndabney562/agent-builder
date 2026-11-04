@@ -31,8 +31,11 @@ export const ACCESSORY_IDS = [
 
 export const DEFAULT_PERSONALITY: Personality = { tone: 'middle', length: 'middle', directness: 'middle' }
 export const DEFAULT_LOOK: Look = {
-  eyes: 'round', head: 'round-ears', tail: 'none', pattern: 'plain', color: '#7FC8A9', accessory: 'none',
+  eyes: 'round', head: 'round-ears', tail: 'none', pattern: 'plain', color: '#FBF6EA', accessory: 'none',
 }
+
+/** The head part each body starts with, as on the concept sheet. */
+export const DEFAULT_HEAD: Record<BodyType, HeadPartId> = { blob: 'round-ears', robot: 'antenna' }
 
 export function newSetup(): Setup {
   return {

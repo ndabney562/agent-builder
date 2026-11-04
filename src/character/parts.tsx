@@ -313,7 +313,8 @@ export const Bubble: FC = () => (
   </g>
 )
 
-export const SPARKLE_SPOTS: Array<[number, number]> = [[70, 150], [440, 230], [60, 270], [450, 110], [90, 60], [400, 40]]
+// Kept below y=110 so they stay inside the cropped preview frame.
+export const SPARKLE_SPOTS: Array<[number, number]> = [[70, 150], [440, 230], [60, 270], [452, 130], [96, 112], [330, 112]]
 export const Sparkle: FC = () => (
   <path d="M0 -17 L5 -5 L17 0 L5 5 L0 17 L-5 5 L-17 0 L-5 -5 Z" fill="#ffd34d" stroke={INK} strokeWidth="3" strokeLinejoin="round" />
 )

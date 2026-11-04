@@ -26,6 +26,9 @@ import { Step09Meet } from './steps/Step09Meet'
 import { Step10Home } from './steps/Step10Home'
 import { Step11FirstChat } from './steps/Step11FirstChat'
 
+// The preview skips the top of the canvas, which only ever holds empty sky.
+const PREVIEW_FRAME = '0 96 512 404'
+
 export interface StepProps {
   /** Dispatches `complete` for the current step. */
   onNext: () => void
@@ -130,7 +133,7 @@ export function Flow() {
           {showPreview && (
             <div className="creature-preview">
               <CreatureBoundary body={setup.body}>
-                <Creature setup={setup} reveal={reveal} />
+                <Creature setup={setup} reveal={reveal} frame={PREVIEW_FRAME} />
               </CreatureBoundary>
             </div>
           )}

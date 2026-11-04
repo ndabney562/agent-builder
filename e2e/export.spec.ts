@@ -24,7 +24,7 @@ async function walkToStep10(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Hatch my helper' }).click()
   await expect(progress(page, 2)).toBeVisible()
-  await page.getByRole('button', { name: /^ChatGPT/ }).click()
+  await page.getByRole('button', { name: 'Continue with ChatGPT' }).click()
   await expect(progress(page, 3)).toBeVisible()
   await page.getByRole('button', { name: /robot egg/i }).click()
   await expect(progress(page, 4)).toBeVisible()

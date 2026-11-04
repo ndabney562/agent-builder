@@ -39,7 +39,9 @@ function At({ pose, anchor, layer, children, appear }: { pose: Pose; anchor: Anc
 /** Parts to show before their stage, so a step's choice shows on the creature right away. */
 export interface Reveal { nameTag?: boolean; face?: boolean }
 
-export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: Stage; id?: string; reveal?: Reveal }) {
+/** `thumb` draws a still, cropped close-up for a picker (no bounce, bubble or glow), framing `thumb` (a viewBox). */
+/** `frame` crops the full picture (a viewBox), e.g. to drop empty sky above the creature. */
+export function Creature({ setup, stage, id, reveal, thumb, frame }: { setup: Setup; stage?: Stage; id?: string; reveal?: Reveal; thumb?: string; frame?: string }) {
   const uid = useId()
   // Test-only: `?breakCreature=1` makes the creature fail so the fallback picture shows.
   // `import.meta.env.DEV` is false in production builds, so this line is removed there.
@@ -56,7 +58,7 @@ export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: S
     '--eye-scale': String(EYE_SCALE[personality.tone]),
     '--bubble-scale': String(BUBBLE_SCALE[personality.length]),
   } as CSSProperties
-  const root = { id, className: 'creature', viewBox: '0 0 512 512', role: 'img', 'aria-label': label, 'data-stage': st, style } as const
+  const root = { id, className: thumb ? 'creature creature-thumb' : 'creature', viewBox: thumb ?? frame ?? '0 0 512 512', role: 'img', 'aria-label': label, 'data-stage': st, style } as const
 
   if (st === 'egg') {
     return (
@@ -86,8 +88,13 @@ export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: S
   const showFace = atLeast(st, 'kid') || reveal?.face === true
   const showNameTag = atLeast(st, 'kid') || reveal?.nameTag === true
 
+  // The camera zooms in on small stages so a hatchling isn't lost in its frame; at full size it's 1.
+  const zoom = 1 / (0.4 + 0.6 * pose.size)
+  const camera = { transform: `translate(256px, 480px) scale(${zoom}) translate(-256px, -480px)`, transition: GROW } as CSSProperties
+
   return (
     <svg {...root} xmlns="http://www.w3.org/2000/svg">
+      <g className="creature-camera" transform={`translate(256 480) scale(${zoom}) translate(-256 -480)`} style={camera}>
       <g className="creature-bob">
         {atLeast(st, 'ready') && (
           <g data-layer="glow" className="creature-in">
@@ -117,7 +124,7 @@ export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: S
             <text y="8" textAnchor="middle" fontSize="22" fontWeight="700" fill="#2b2b3a" fontFamily="system-ui, sans-serif">{name}</text>
           </At>
         )}
-        {atLeast(st, 'kid') && (
+        {atLeast(st, 'kid') && !thumb && (
           <At pose={pose} anchor="bubble" layer="bubble" appear>
             <g className="creature-bubble" style={{ transform: 'scale(var(--bubble-scale))', transformOrigin: '-30px 46px' }}><Bubble /></g>
           </At>
@@ -129,6 +136,7 @@ export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: S
             ))}
           </g>
         )}
+      </g>
       </g>
     </svg>
   )
