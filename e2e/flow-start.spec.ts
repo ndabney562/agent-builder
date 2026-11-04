@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { stubCounts, walkTo } from './helpers.ts'
+import { settle, stubCounts, walkTo } from './helpers.ts'
 
 const progress = (page: Page, n: number) => page.getByText(`Step ${n} of 11`, { exact: true })
 
@@ -99,6 +99,7 @@ test('A new tab with saved progress asks to continue; the welcome screen passes 
   await expect(tab.getByRole('heading', { name: 'Welcome back!' })).toBeVisible()
   await expect(tab.getByText(/is waiting on step 6 of 11/)).toBeVisible()
   await noHorizontalScroll(tab)
+  await settle(tab)
   const { violations } = await new AxeBuilder({ page: tab }).analyze()
   expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
 

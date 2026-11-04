@@ -92,3 +92,11 @@ export async function walkTo(
 
   await at(11)
 }
+
+/** Waits for one-off animations (step slide-in, part fade-in) to end, e.g. before an axe scan. */
+export async function settle(page: Page) {
+  // String form: the e2e tsconfig has no DOM types.
+  await page.evaluate(
+    'Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Infinity).map((a) => a.finished))',
+  )
+}

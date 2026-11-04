@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { walkTo, type Walk } from './helpers.ts'
+import { settle, walkTo, type Walk } from './helpers.ts'
 
 const WALK: Walk = {
   body: 'blob',
@@ -18,6 +18,7 @@ const animationNames = (page: Page, selector: string) =>
 test('no serious or critical axe violations on any of the 11 steps', async ({ page }) => {
   const found: Record<number, string[]> = {}
   await walkTo(page, 11, WALK, async (n) => {
+    await settle(page)
     const { violations } = await new AxeBuilder({ page }).analyze()
     const bad = violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
     if (bad.length > 0) {
@@ -34,6 +35,9 @@ test('reduced motion stops the creature bounce', async ({ page }) => {
 
   await page.emulateMedia({ reducedMotion: 'reduce' })
   expect(await animationNames(page, '.creature-preview .creature-bob')).toEqual(['none'])
+  // Steps appear without the slide-in, and parts without the fade.
+  expect(await animationNames(page, '.step > *')).toEqual(['none'])
+  expect(new Set(await animationNames(page, '.creature-preview .creature-in'))).toEqual(new Set(['none']))
 
   // The eggs on step 3 hold still too.
   await page.getByRole('button', { name: 'Back' }).click()
