@@ -36,7 +36,8 @@ The 13 tasks of `docs/superpowers/plans/2026-11-02-agent-builder-v1.md`; tick ea
 - [ ] Task 11: behavior-test harness (Codex) — skipped for v1
 - [x] Task 12: hosting and launch checklist — done 2026-11-04 (`docs/launch-checklist.md`; live at https://agent-builder.drapery-21-land.workers.dev). Android Chrome walkthrough and screen reader pass skipped with Noah's OK (no Android phone; automated axe and emulated Android runs pass).
 - [x] Welcome-back screen: a new visit with saved progress asks Continue or Start over (2026-11-04)
-- [ ] Task 13: final art — skipped for v1
+- [ ] Task 13: final art — sticker style merged 2026-11-04 (PR #15); left: Gemini art and flow review (plan Step 4)
+- [x] Smoother flow: creature grows between stages, parts fade in, steps slide in (2026-11-04)
 
 ## Ideas (after v1)
 - **The creature's two homes.** It treats the user's phone as its physical home and lives in a virtual landscape as its digital home. Each time the user upgrades it (each stage-up), the landscape grows with it. Needs its own design pass: what the landscape shows at each of the 5 stages, and where it sits on the 360 px screen.

@@ -15,10 +15,24 @@ const BOUNCE = { playful: '0.8s', middle: '1.4s', serious: '2.4s' } as const
 const EYE_SCALE = { playful: 1.15, middle: 1, serious: 0.8 } as const
 const BUBBLE_SCALE = { brief: 0.7, middle: 1, detailed: 1.3 } as const
 
-function At({ pose, anchor, layer, children }: { pose: Pose; anchor: Anchor; layer: string; children: ReactNode }) {
+// Growing between stages: the same transform as an inline style lets CSS animate it.
+// The attribute stays for renderers that ignore CSS on SVG. `.creature-in` fades in parts
+// that appear at a later stage.
+const GROW = 'transform 0.6s cubic-bezier(0.3, 1.35, 0.5, 1)'
+const grow = (x: number, y: number, s: number) =>
+  ({ transform: `translate(${x}px, ${y}px) scale(${s})`, transition: GROW }) as CSSProperties
+
+function At({ pose, anchor, layer, children, appear }: { pose: Pose; anchor: Anchor; layer: string; children: ReactNode; appear?: boolean }) {
   const a = pose.anchors[anchor]
   return (
-    <g data-layer={layer} transform={`translate(${a.x} ${a.y}) scale(${a.scale})`}>{children}</g>
+    <g
+      data-layer={layer}
+      className={appear ? 'creature-in' : undefined}
+      transform={`translate(${a.x} ${a.y}) scale(${a.scale})`}
+      style={grow(a.x, a.y, a.scale)}
+    >
+      {children}
+    </g>
   )
 }
 
@@ -67,6 +81,7 @@ export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: S
   const Prop = job ? PROPS[job] : null
   const ink = faceInk(body, look.color)
   const bodyTransform = `translate(${GROUND[0]} ${GROUND[1]}) scale(${pose.size}) translate(${-GROUND[0]} ${-GROUND[1]})`
+  const bodyStyle = { transform: `translate(${GROUND[0]}px, ${GROUND[1]}px) scale(${pose.size}) translate(${-GROUND[0]}px, ${-GROUND[1]}px)`, transition: GROW } as CSSProperties
   const nameW = Math.max(70, name.length * 13 + 24)
   const showFace = atLeast(st, 'kid') || reveal?.face === true
   const showNameTag = atLeast(st, 'kid') || reveal?.nameTag === true
@@ -75,40 +90,40 @@ export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: S
     <svg {...root} xmlns="http://www.w3.org/2000/svg">
       <g className="creature-bob">
         {atLeast(st, 'ready') && (
-          <g data-layer="glow">
+          <g data-layer="glow" className="creature-in">
             <ellipse cx="256" cy="330" rx="190" ry="190" fill="#ffe27a" opacity="0.35" className="creature-glow" />
           </g>
         )}
         <At pose={pose} anchor="tail" layer="tail"><Tail color={look.color} /></At>
-        <g data-layer="body" transform={bodyTransform}>
+        <g data-layer="body" transform={bodyTransform} style={bodyStyle}>
           <BodyShape body={body} color={look.color} clipId={clipId} />
           <g data-layer="pattern" clipPath={`url(#${clipId})`}><Pattern /></g>
         </g>
         <At pose={pose} anchor="eyes" layer="eyes">
           <g className="creature-eyes" style={{ transform: 'scaleY(var(--eye-scale))', transformBox: 'fill-box', transformOrigin: 'center' }}>{pose.eyesOpen ? <Eyes ink={ink} /> : <ClosedEyes ink={ink} />}</g>
         </At>
-        {showFace && <At pose={pose} anchor="brows" layer="brows"><Brows ink={ink} /></At>}
-        {showFace && <At pose={pose} anchor="mouth" layer="mouth"><Mouth ink={ink} /></At>}
+        {showFace && <At pose={pose} anchor="brows" layer="brows" appear><Brows ink={ink} /></At>}
+        {showFace && <At pose={pose} anchor="mouth" layer="mouth" appear><Mouth ink={ink} /></At>}
         <At pose={pose} anchor="head" layer="head"><Head color={look.color} /></At>
         {pose.arms && (
-          <g data-layer="arms" transform={bodyTransform}><Arms body={body} color={look.color} /></g>
+          <g data-layer="arms" className="creature-in" transform={bodyTransform} style={bodyStyle}><Arms body={body} color={look.color} /></g>
         )}
-        <At pose={pose} anchor="accessory" layer="accessory"><Accessory /></At>
-        {Prop && atLeast(st, 'sprout') && <At pose={pose} anchor="prop" layer="prop"><Prop /></At>}
-        {atLeast(st, 'ready') && <At pose={pose} anchor="badge" layer="badge"><BADGE /></At>}
+        <At pose={pose} anchor="accessory" layer="accessory" appear><Accessory /></At>
+        {Prop && atLeast(st, 'sprout') && <At pose={pose} anchor="prop" layer="prop" appear><Prop /></At>}
+        {atLeast(st, 'ready') && <At pose={pose} anchor="badge" layer="badge" appear><BADGE /></At>}
         {name && showNameTag && (
-          <At pose={pose} anchor="nameTag" layer="nameTag">
+          <At pose={pose} anchor="nameTag" layer="nameTag" appear>
             <rect x={-nameW / 2} y="-18" width={nameW} height="36" rx="10" fill="#fff" stroke="#2b2b3a" strokeWidth="4" />
             <text y="8" textAnchor="middle" fontSize="22" fontWeight="700" fill="#2b2b3a" fontFamily="system-ui, sans-serif">{name}</text>
           </At>
         )}
         {atLeast(st, 'kid') && (
-          <At pose={pose} anchor="bubble" layer="bubble">
+          <At pose={pose} anchor="bubble" layer="bubble" appear>
             <g className="creature-bubble" style={{ transform: 'scale(var(--bubble-scale))', transformOrigin: '-30px 46px' }}><Bubble /></g>
           </At>
         )}
         {sparkles > 0 && (
-          <g data-layer="sparkles">
+          <g data-layer="sparkles" className="creature-in">
             {SPARKLE_SPOTS.slice(0, sparkles).map(([x, y], i) => (
               <g key={i} data-sparkle="" transform={`translate(${x} ${y})`}><Sparkle /></g>
             ))}

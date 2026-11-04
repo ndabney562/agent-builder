@@ -83,3 +83,20 @@ describe('art colors', () => {
     expect(container.querySelector('[data-layer="eyes"] ellipse')).toHaveAttribute('fill', '#fbf6ea')
   })
 })
+
+describe('smooth growth', () => {
+  it('body and parts carry the stage size as an animatable inline transform', () => {
+    const { container } = render(<Creature setup={makeSetup()} stage="sprout" />)
+    const body = container.querySelector('[data-layer="body"]') as SVGElement
+    expect(body.style.transform).toBe('translate(256px, 460px) scale(0.65) translate(-256px, -460px)')
+    expect(body.style.transition).toContain('transform')
+    const eyes = container.querySelector('[data-layer="eyes"]') as SVGElement
+    expect(eyes.style.transform).toMatch(/scale\(0\.65\)/)
+  })
+  it('parts that arrive later fade in', () => {
+    const { container } = render(<Creature setup={makeSetup()} stage="ready" />)
+    for (const layer of ['mouth', 'arms', 'badge', 'nameTag', 'bubble']) {
+      expect(container.querySelector(`[data-layer="${layer}"]`)).toHaveClass('creature-in')
+    }
+  })
+})
