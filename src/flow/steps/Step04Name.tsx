@@ -4,7 +4,7 @@ import { cleanText } from '../../core/clean'
 import { useSetup } from '../../state/SetupContext'
 import type { StepProps } from '../Flow'
 
-export function Step05Name({ onNext }: StepProps) {
+export function Step04Name({ onNext }: StepProps) {
   const { setup, dispatch } = useSetup()
   const inputId = useId()
   const ok = cleanText(setup.name, NAME_MAX) !== ''

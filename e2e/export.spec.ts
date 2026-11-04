@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
 
-const progress = (page: Page, n: number) => page.getByText(`Step ${n} of 11`, { exact: true })
+const progress = (page: Page, n: number) => page.getByText(`Step ${n} of 9`, { exact: true })
 
 // Imported at run time with a non-literal path so `tsc` (node config, nodenext) does not
 // type-check the browser source tree; Playwright transpiles it like any test file.
@@ -20,7 +20,7 @@ function pngSize(bytes: Buffer): { width: number; height: number } {
   return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) }
 }
 
-async function walkToStep10(page: Page) {
+async function walkToStep8(page: Page) {
   await page.goto('/')
   await page.getByRole('button', { name: 'Hatch my helper' }).click()
   await expect(progress(page, 2)).toBeVisible()
@@ -28,15 +28,13 @@ async function walkToStep10(page: Page) {
   await expect(progress(page, 3)).toBeVisible()
   await page.getByRole('button', { name: /robot egg/i }).click()
   await expect(progress(page, 4)).toBeVisible()
-  await page.getByRole('button', { name: /Study buddy/ }).click()
-  await expect(progress(page, 5)).toBeVisible()
   await page.getByLabel(/name/i).fill('Juno')
   await page.getByRole('button', { name: 'Next' }).click()
-  for (const n of [6, 7, 8, 9]) {
+  for (const n of [5, 6, 7]) {
     await expect(progress(page, n)).toBeVisible()
     await page.getByRole('button', { name: 'Next' }).click()
   }
-  await expect(progress(page, 10)).toBeVisible()
+  await expect(progress(page, 8)).toBeVisible()
 }
 
 test('android: picture downloads as Juno.png at 512x512, copy matches, erase wipes everything', async ({ page, context }, info) => {
@@ -45,7 +43,7 @@ test('android: picture downloads as Juno.png at 512x512, copy matches, erase wip
   page.on('pageerror', (err) => errors.push(err.message))
   await context.grantPermissions(['clipboard-read', 'clipboard-write'])
 
-  await walkToStep10(page)
+  await walkToStep8(page)
 
   // Picture download
   const [download] = await Promise.all([
@@ -68,11 +66,11 @@ test('android: picture downloads as Juno.png at 512x512, copy matches, erase wip
   const assemble = await loadAssemble()
   const expected = assemble(JSON.parse(raw ?? 'null')).instructions
   expect(copied).toBe(expected)
-  expect(copied.endsWith('[jobs v1.0]')).toBe(true)
+  expect(copied.endsWith('[general v2.0]')).toBe(true)
 
   // First chat, then start over and erase
   await page.getByRole('button', { name: 'Next' }).click()
-  await expect(progress(page, 11)).toBeVisible()
+  await expect(progress(page, 9)).toBeVisible()
   await page.getByRole('button', { name: 'Start over and erase' }).click()
   const dialog = page.getByRole('alertdialog')
   await expect(dialog).toBeVisible()
@@ -84,7 +82,7 @@ test('android: picture downloads as Juno.png at 512x512, copy matches, erase wip
 
 test('iphone: Download picture shows the full-screen picture with "Press and hold to save"', async ({ page }, info) => {
   test.skip(info.project.name !== 'iphone', 'iOS-only save path')
-  await walkToStep10(page)
+  await walkToStep8(page)
   await page.getByRole('button', { name: 'Download picture' }).click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
@@ -96,15 +94,15 @@ test('iphone: Download picture shows the full-screen picture with "Press and hol
   await expect(dialog).toBeHidden()
 })
 
-test('steps 10 and 11 have no horizontal scroll at width 360', async ({ page }) => {
+test('steps 8 and 9 have no horizontal scroll at width 360', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
-  await walkToStep10(page)
+  await walkToStep8(page)
   const width = () => page.evaluate<number>('document.documentElement.scrollWidth')
   expect(await width()).toBeLessThanOrEqual(360)
   await page.getByRole('button', { name: 'Looks different?' }).click()
   expect(await width()).toBeLessThanOrEqual(360)
   await page.getByRole('button', { name: 'Next' }).click()
-  await expect(progress(page, 11)).toBeVisible()
+  await expect(progress(page, 9)).toBeVisible()
   await page.getByRole('button', { name: "This didn't help" }).click()
   expect(await width()).toBeLessThanOrEqual(360)
 })

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { settle, stubCounts, walkTo } from './helpers.ts'
 
-const progress = (page: Page, n: number) => page.getByText(`Step ${n} of 11`, { exact: true })
+const progress = (page: Page, n: number) => page.getByText(`Step ${n} of 9`, { exact: true })
 
 async function noHorizontalScroll(page: Page) {
   // String form: the e2e tsconfig has no DOM types.
@@ -10,7 +10,7 @@ async function noHorizontalScroll(page: Page) {
   expect(width).toBeLessThanOrEqual(360)
 }
 
-async function walkToStep6(page: Page, check?: () => Promise<void>) {
+async function walkToStep5(page: Page, check?: () => Promise<void>) {
   await page.goto('/')
   await expect(progress(page, 1)).toBeVisible()
   await check?.()
@@ -26,39 +26,35 @@ async function walkToStep6(page: Page, check?: () => Promise<void>) {
   await page.getByRole('button', { name: /robot egg/i }).click()
 
   await expect(progress(page, 4)).toBeVisible()
-  await check?.()
-  await page.getByRole('button', { name: /Study buddy/ }).click()
-
-  await expect(progress(page, 5)).toBeVisible()
   await page.getByLabel(/name/i).fill('Juno')
   await check?.()
   await page.getByRole('button', { name: 'Next' }).click()
 
-  await expect(progress(page, 6)).toBeVisible()
+  await expect(progress(page, 5)).toBeVisible()
   await check?.()
 }
 
-test('Start to step 6, phone back keeps the name, reload keeps the stage, back still works after reload', async ({ page, baseURL }) => {
+test('Start to step 5, phone back keeps the name, reload keeps the stage, back still works after reload', async ({ page, baseURL }) => {
   const origin = new URL(baseURL ?? 'http://localhost').origin
   const errors: string[] = []
   page.on('pageerror', (err) => errors.push(err.message))
 
-  await walkToStep6(page)
+  await walkToStep5(page)
   const creature = page.locator('svg.creature').first()
   const stageBefore = await creature.getAttribute('data-stage')
   expect(stageBefore).toBe('sprout')
 
   await page.goBack()
-  await expect(progress(page, 5)).toBeVisible()
+  await expect(progress(page, 4)).toBeVisible()
   await expect(page.getByLabel(/name/i)).toHaveValue('Juno')
 
   await page.reload()
-  await expect(page.getByText(/^Step [56] of 11$/)).toBeVisible()
+  await expect(page.getByText(/^Step [45] of 9$/)).toBeVisible()
   expect(await page.locator('svg.creature').first().getAttribute('data-stage')).toBe(stageBefore)
 
   // Phone back after a reload still walks down the steps and stays on the site.
-  await expect(progress(page, 5)).toBeVisible()
-  for (const n of [4, 3, 2, 1]) {
+  await expect(progress(page, 4)).toBeVisible()
+  for (const n of [3, 2, 1]) {
     await page.goBack()
     await expect(progress(page, n)).toBeVisible()
     expect(new URL(page.url()).origin).toBe(origin)
@@ -68,8 +64,8 @@ test('Start to step 6, phone back keeps the name, reload keeps the stage, back s
 
 test('phone back walks down the steps and never leaves the site', async ({ page, baseURL }) => {
   const origin = new URL(baseURL ?? 'http://localhost').origin
-  await walkToStep6(page)
-  for (const n of [5, 4, 3, 2, 1]) {
+  await walkToStep5(page)
+  for (const n of [4, 3, 2, 1]) {
     await page.goBack()
     await expect(progress(page, n)).toBeVisible()
     expect(new URL(page.url()).origin).toBe(origin)
@@ -77,17 +73,17 @@ test('phone back walks down the steps and never leaves the site', async ({ page,
 })
 
 test('in-app Back goes to the previous step', async ({ page }) => {
-  await walkToStep6(page)
-  await page.getByRole('button', { name: 'Back' }).click()
-  await expect(progress(page, 5)).toBeVisible()
+  await walkToStep5(page)
   await page.getByRole('button', { name: 'Back' }).click()
   await expect(progress(page, 4)).toBeVisible()
-  await expect(page.getByRole('button', { name: /Study buddy/ })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByLabel(/name/i)).toHaveValue('Juno')
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(progress(page, 3)).toBeVisible()
 })
 
 test('No horizontal scroll at width 360', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
-  await walkToStep6(page, () => noHorizontalScroll(page))
+  await walkToStep5(page, () => noHorizontalScroll(page))
 })
 
 test('A new tab with saved progress asks to continue; the welcome screen passes axe', async ({ page, context }) => {
@@ -123,7 +119,8 @@ test('Start over on the welcome screen erases and opens step 1', async ({ page, 
 
 test('the growth message floats over the creature and never moves the question', async ({ page }) => {
   await walkTo(page, 4)
-  await page.getByRole('button', { name: /^Study buddy/ }).click()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.locator('.stage-up-pop')).toContainText('Juno has a name now!')
   const title = page.getByRole('heading', { level: 2 })
   await expect(page.locator('.stage-up-pop')).toBeVisible()
   await settle(page)

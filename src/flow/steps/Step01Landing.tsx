@@ -14,7 +14,7 @@ export function Step01Landing({ onNext }: StepProps) {
         </CreatureBoundary>
       </div>
       <h2 className="step-title landing-title">Hatch your own AI helper in 10 minutes.</h2>
-      <p className="step-lead">Pick an egg, give it a job and a name, then take it home to ChatGPT.</p>
+      <p className="step-lead">Pick an egg, give it a name and a look, then take it home to ChatGPT. It gets to know you as you chat.</p>
       <button
         type="button"
         className="btn btn-primary btn-big"

@@ -1,7 +1,7 @@
 import type { BodyType, Stage } from '../core/types'
 
 export type Anchor =
-  | 'eyes' | 'brows' | 'mouth' | 'head' | 'tail' | 'accessory' | 'badge' | 'prop' | 'nameTag' | 'bubble'
+  | 'eyes' | 'brows' | 'mouth' | 'head' | 'tail' | 'accessory' | 'badge' | 'nameTag' | 'bubble'
 export interface AnchorPoint { x: number; y: number; scale: number }
 export interface Pose {
   size: number
@@ -23,7 +23,6 @@ const BASE: Record<BodyType, Record<Anchor, [number, number]>> = {
     tail: [384, 418],
     accessory: [256, 300],
     badge: [306, 398],
-    prop: [104, 402],
     nameTag: [256, 452],
     bubble: [392, 146],
   },
@@ -35,7 +34,6 @@ const BASE: Record<BodyType, Record<Anchor, [number, number]>> = {
     tail: [330, 428],
     accessory: [256, 290],
     badge: [256, 402],
-    prop: [112, 410],
     nameTag: [256, 462],
     bubble: [400, 136],
   },

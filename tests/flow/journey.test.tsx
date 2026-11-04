@@ -29,16 +29,16 @@ describe('growth path', () => {
   })
   it('shows no step counter on screen, but screen readers still hear it', () => {
     render(<ProgressBar step={5} stage="sprout" />)
-    expect(screen.getByText('Step 5 of 11')).toHaveClass('visually-hidden')
+    expect(screen.getByText('Step 5 of 9')).toHaveClass('visually-hidden')
   })
 })
 
 describe('welcome back wording', () => {
   it('says how far in growth words', () => {
     expect(howFar(2)).toBe('is still in its egg, waiting for you')
-    expect(howFar(5)).toBe('has just hatched and is waiting for you')
-    expect(howFar(7)).toBe('is growing up and waiting for you')
-    expect(howFar(10)).toBe('is almost ready to go home')
+    expect(howFar(4)).toBe('has just hatched and is waiting for you')
+    expect(howFar(6)).toBe('is growing up and waiting for you')
+    expect(howFar(8)).toBe('is almost ready to go home')
   })
 })
 
@@ -49,7 +49,7 @@ describe('glide direction', () => {
   })
 
   it('glides back on a back move, forward on Next, and keeps it while typing', async () => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(makeSetup({ step: 5, furthestStep: 5, stage: 'sprout', job: 'study-buddy', name: '' })))
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(makeSetup({ step: 5, furthestStep: 5, stage: 'sprout', name: '' })))
     render(<App />)
     const main = () => document.querySelector('main.step')!
     expect(main()).toHaveAttribute('data-dir', 'forward')
@@ -57,12 +57,13 @@ describe('glide direction', () => {
       window.history.replaceState({ step: 4 }, '', '#step-4')
       window.dispatchEvent(new PopStateEvent('popstate', { state: { step: 4 } }))
     })
-    expect(await screen.findByText('Step 4 of 11')).toBeInTheDocument()
+    expect(await screen.findByText('Step 4 of 9')).toBeInTheDocument()
     expect(main()).toHaveAttribute('data-dir', 'back')
-    await userEvent.click(screen.getByRole('button', { name: /^Study buddy/ }))
-    expect(await screen.findByText('Step 5 of 11')).toBeInTheDocument()
-    expect(main()).toHaveAttribute('data-dir', 'forward')
     await userEvent.type(screen.getByRole('textbox'), 'Pip')
+    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByText('Step 5 of 9')).toBeInTheDocument()
+    expect(main()).toHaveAttribute('data-dir', 'forward')
+    await userEvent.type(screen.getByRole('textbox'), 'no jokes')
     expect(main()).toHaveAttribute('data-dir', 'forward')
   })
 })

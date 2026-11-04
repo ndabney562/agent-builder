@@ -12,7 +12,7 @@ Free website where absolute beginners hatch and raise a cartoon creature that be
 
 ## Scope verdict
 - Help people Noah knows first, then a business.
-- Accuracy is the product: template-assembled output, 162 tested setups, 100% on guardrail tests.
+- Accuracy is the product: template-assembled output, every personality × body tested, 100% on rule tests.
 - Export target is ChatGPT Projects. Custom GPTs can't be created on personal accounts and retire 2026-12-11.
 
 ## Workflow
@@ -39,6 +39,7 @@ The 13 tasks of `docs/superpowers/plans/2026-11-02-agent-builder-v1.md`; tick ea
 - [ ] Task 13: final art — sticker style merged 2026-11-04 (PR #15); left: Gemini art and flow review (plan Step 4)
 - [x] Smoother flow: creature grows between stages, parts fade in, steps slide in (2026-11-04)
 - [x] Growing journey: growth path instead of a step counter, steps glide in under the creature (2026-11-04)
+- [x] General helper: no job or about-you steps; the helper learns about the user by chatting (9 steps, 2026-11-04)
 
 ## Ideas (after v1)
 - **The creature's two homes.** It treats the user's phone as its physical home and lives in a virtual landscape as its digital home. Each time the user upgrades it (each stage-up), the landscape grows with it. Needs its own design pass: what the landscape shows at each of the 5 stages, and where it sits on the 360 px screen.

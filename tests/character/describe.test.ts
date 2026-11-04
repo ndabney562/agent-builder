@@ -11,7 +11,7 @@ describe('describeCreature', () => {
       look: { ...DEFAULT_LOOK, color: '#2E8B57', eyes: 'sleepy', head: 'cat-ears', tail: 'curly', accessory: 'scarf' },
     })
     expect(describeCreature(s, 'grown')).toBe(
-      'A green blob with sleepy eyes, cat ears and a curly tail, wearing a scarf. It holds a fork and spoon. Its name tag says Juno.',
+      'A green blob with sleepy eyes, cat ears and a curly tail, wearing a scarf. Its name tag says Juno.',
     )
   })
   it('describes an egg', () => {
@@ -24,9 +24,9 @@ describe('describeCreature', () => {
       'A small white blob with its eyes closed, round ears and a curly tail, wearing a scarf. It has spots.',
     )
   })
-  it('omits tail, accessory, prop and name when not visible or empty', () => {
+  it('omits tail, accessory and name when not visible or empty', () => {
     const s = makeSetup({ name: '   ', look: { ...DEFAULT_LOOK, head: 'double-antenna' } })
-    expect(describeCreature(s, 'kid')).toBe('A white blob with round eyes and two antennae. It holds a fork and spoon.')
+    expect(describeCreature(s, 'kid')).toBe('A white blob with round eyes and two antennae.')
     expect(describeCreature(makeSetup(), 'sprout')).not.toContain('name tag')
   })
 })
@@ -45,7 +45,7 @@ describe('POSES', () => {
   it('has all anchors inside the canvas', () => {
     for (const body of Object.values(POSES))
       for (const pose of Object.values(body)) {
-        expect(Object.keys(pose.anchors)).toHaveLength(10)
+        expect(Object.keys(pose.anchors)).toHaveLength(9)
         for (const a of Object.values(pose.anchors)) {
           expect(a.x).toBeGreaterThanOrEqual(0)
           expect(a.x).toBeLessThanOrEqual(512)

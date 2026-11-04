@@ -31,7 +31,7 @@ function saved(): Setup {
 
 const atStep3 = { step: 3, furthestStep: 3, app: 'chatgpt' } as const
 const atStep4 = { ...atStep3, step: 4, furthestStep: 4, body: 'blob', stage: 'hatchling' } as const
-const atStep5 = { ...atStep4, step: 5, furthestStep: 5, job: 'study-buddy', stage: 'sprout' } as const
+const atStep5 = { ...atStep4, step: 5, furthestStep: 5, name: 'Pip', stage: 'sprout' } as const
 
 describe('flow shell', () => {
   beforeEach(() => {
@@ -59,7 +59,7 @@ describe('flow shell', () => {
   it('shows the app name, progress and a tip', () => {
     renderAt()
     expect(screen.getByText('Agent.Builder')).toBeInTheDocument()
-    expect(screen.getByText('Step 1 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 1 of 9')).toBeInTheDocument()
     expect(screen.getByRole('complementary')).toHaveTextContent(/^Tip: .+/)
   })
 
@@ -105,7 +105,7 @@ describe('flow shell', () => {
       window.history.replaceState({ step: 3 }, '', '#step-3')
       window.dispatchEvent(new PopStateEvent('popstate', { state: { step: 3 } }))
     })
-    expect(await screen.findByText('Step 3 of 11')).toBeInTheDocument()
+    expect(await screen.findByText('Step 3 of 9')).toBeInTheDocument()
   })
 
   it('treats a bad hash on popstate as step 1', async () => {
@@ -114,7 +114,7 @@ describe('flow shell', () => {
       window.history.replaceState(null, '', '#nonsense')
       window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     })
-    expect(await screen.findByText('Step 1 of 11')).toBeInTheDocument()
+    expect(await screen.findByText('Step 1 of 9')).toBeInTheDocument()
   })
 
   it('does not grow history on reload when the current entry is already this step', () => {
@@ -123,7 +123,7 @@ describe('flow shell', () => {
     renderAt(atStep5)
     expect(window.history.length).toBe(before)
     expect(window.location.hash).toBe('#step-5')
-    expect(screen.getByText('Step 5 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 5 of 9')).toBeInTheDocument()
   })
 
   it('clamps a popstate beyond the furthest step and corrects the URL', () => {
@@ -133,7 +133,7 @@ describe('flow shell', () => {
       window.history.replaceState(null, '', '#step-9')
       window.dispatchEvent(new PopStateEvent('popstate', { state: null }))
     })
-    expect(screen.getByText('Step 5 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 5 of 9')).toBeInTheDocument()
     expect(window.location.hash).toBe('#step-5')
     expect(window.history.state).toEqual({ step: 5 })
   })
@@ -177,7 +177,7 @@ describe('step 1', () => {
     expect(screen.getByRole('heading', { name: 'Hatch your own AI helper in 10 minutes.' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Hatch my helper' }))
     expect(trackMock).toHaveBeenCalledWith({ name: 'started' })
-    expect(screen.getByText('Step 2 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 2 of 9')).toBeInTheDocument()
   })
 })
 
@@ -206,7 +206,7 @@ describe('step 2', () => {
     renderAt({ step: 2, furthestStep: 2 })
     await user.click(screen.getByRole('button', { name: 'Continue with ChatGPT' }))
     expect(saved().app).toBe('chatgpt')
-    expect(screen.getByText('Step 3 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 3 of 9')).toBeInTheDocument()
   })
 })
 
@@ -244,11 +244,11 @@ describe('step 3 hatch timing', () => {
     expect(document.querySelector('.egg-btn.is-hatching')).not.toBeNull()
 
     act(() => vi.advanceTimersByTime(HATCH_MS - 1))
-    expect(screen.getByText('Step 3 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 3 of 9')).toBeInTheDocument()
     expect(saved().stage).toBe('egg')
 
     act(() => vi.advanceTimersByTime(1))
-    expect(screen.getByText('Step 4 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 4 of 9')).toBeInTheDocument()
     expect(saved().stage).toBe('hatchling')
     expect(screen.getByRole('status')).toHaveTextContent('It hatched!')
   })
@@ -269,7 +269,7 @@ describe('step 3 hatch timing', () => {
     expect(vi.getTimerCount()).toBe(timersBefore + 1) // one pending complete, not two
 
     act(() => vi.advanceTimersByTime(HATCH_MS))
-    expect(screen.getByText('Step 4 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 4 of 9')).toBeInTheDocument()
     expect(saved().furthestStep).toBe(4)
   })
 
@@ -297,42 +297,12 @@ describe('step 3 with reduced motion', () => {
     const user = userEvent.setup()
     renderAt(atStep3)
     await user.click(screen.getByRole('button', { name: /blob egg/i }))
-    expect(screen.getByText('Step 4 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 4 of 9')).toBeInTheDocument()
     expect(saved().body).toBe('blob')
   })
 })
 
-describe('step 4', () => {
-  beforeEach(() => {
-    localStorage.clear()
-    trackMock.mockClear()
-  })
-
-  it('shows six job cards', () => {
-    renderAt(atStep4)
-    for (const t of ['Message drafter', 'Meal planner', 'Study buddy', 'Week planner', 'Tough-conversation rehearser', 'Workout planner']) {
-      expect(screen.getByRole('button', { name: new RegExp(t) })).toBeInTheDocument()
-    }
-  })
-
-  it('picking a job card dispatches setJob and tracks job-picked', async () => {
-    const user = userEvent.setup()
-    renderAt(atStep4)
-    await user.click(screen.getByRole('button', { name: /Study buddy/ }))
-    expect(saved().job).toBe('study-buddy')
-    expect(trackMock).toHaveBeenCalledWith({ name: 'job-picked', job: 'study-buddy' })
-    expect(screen.getByText('Step 5 of 11')).toBeInTheDocument()
-    expect(screen.getByRole('status')).toHaveTextContent('It found its job: Study buddy!')
-  })
-
-  it('shows the selected job when you come back', () => {
-    renderAt({ ...atStep5, step: 4 })
-    expect(screen.getByRole('button', { name: /Study buddy/ })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: /Meal planner/ })).toHaveAttribute('aria-pressed', 'false')
-  })
-})
-
-describe('step 5', () => {
+describe('step 4: name', () => {
   beforeEach(() => {
     localStorage.clear()
     trackMock.mockClear()
@@ -340,7 +310,7 @@ describe('step 5', () => {
 
   it('Next is disabled for spaces only and enabled for an emoji', async () => {
     const user = userEvent.setup()
-    renderAt(atStep5)
+    renderAt(atStep4)
     const input = screen.getByLabelText(/name/i)
     expect(input).toHaveAttribute('maxLength', '20')
     const next = screen.getByRole('button', { name: 'Next' })
@@ -354,34 +324,36 @@ describe('step 5', () => {
 
   it('typing a name shows the name tag on the creature, without changing the stage', async () => {
     const user = userEvent.setup()
-    renderAt(atStep5)
+    renderAt(atStep4)
     const preview = () => document.querySelector('.creature-preview svg.creature')
-    expect(preview()).toHaveAttribute('data-stage', 'sprout')
+    expect(preview()).toHaveAttribute('data-stage', 'hatchling')
     expect(preview()?.querySelector('[data-layer="nameTag"]')).toBeNull()
     await user.type(screen.getByLabelText(/name/i), 'Juno')
     expect(preview()?.querySelector('[data-layer="nameTag"]')).toHaveTextContent('Juno')
-    expect(preview()).toHaveAttribute('data-stage', 'sprout')
-    expect(saved().stage).toBe('sprout')
+    expect(preview()).toHaveAttribute('data-stage', 'hatchling')
+    expect(saved().stage).toBe('hatchling')
   })
 
   it('stores the raw text and keeps braces and emoji', async () => {
     const user = userEvent.setup()
-    renderAt(atStep5)
+    renderAt(atStep4)
     const input = screen.getByLabelText(/name/i)
     await user.type(input, 'Ju{{no 🐙')
     expect(saved().name).toBe('Ju{no 🐙')
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Step 6 of 11')).toBeInTheDocument()
+    expect(screen.getByText('Step 5 of 9')).toBeInTheDocument()
+    expect(saved().stage).toBe('sprout')
+    expect(screen.getByRole('status')).toHaveTextContent('Ju(no 🐙 has a name now!')
   })
 })
 
 describe('stageUpLine', () => {
-  const s = makeSetup({ name: 'Juno', job: 'study-buddy' })
+  const s = makeSetup({ name: 'Juno' })
   it('has a line for every stage after egg', () => {
     expect(stageUpLine('hatchling', s)).toBe('It hatched!')
-    expect(stageUpLine('sprout', s)).toBe('It found its job: Study buddy!')
+    expect(stageUpLine('sprout', s)).toBe('Juno has a name now!')
     expect(stageUpLine('kid', s)).toBe('Juno has a personality now!')
-    expect(stageUpLine('grown', s)).toBe('Juno learned what you are studying!')
+    expect(stageUpLine('grown', s)).toBe('Juno has a new look!')
     expect(stageUpLine('ready', s)).toBe('Juno is ready to go home!')
   })
   it('cleans the name', () => {

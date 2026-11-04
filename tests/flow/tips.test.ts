@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { StepNumber } from '../../src/core/types'
 import { TIPS } from '../../src/flow/tips'
 
-const STEPS: StepNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+const STEPS: StepNumber[] = [1, 2, 3, 4, 5, 6, 7, 8, 9]
 const BANNED = /\b(prompt|llm|system|token|model|api)s?\b/i
 
 describe('TIPS', () => {

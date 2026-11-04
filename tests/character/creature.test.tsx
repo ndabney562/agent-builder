@@ -27,10 +27,10 @@ describe('Creature', () => {
     expect(svg.style.getPropertyValue('--eye-scale')).toBe('1.15')
     expect(svg.style.getPropertyValue('--bubble-scale')).toBe('1.3')
   })
-  it('renders sparkles per answer and a glow at ready', () => {
-    const s = makeSetup({ about: { 'meal-planner': { a: 'x', b: 'y', c: '' } } })
-    const { container } = render(<Creature setup={s} stage="ready" />)
-    expect(container.querySelectorAll('[data-sparkle]')).toHaveLength(2)
+  it('renders sparkles once grown and a glow at ready', () => {
+    expect(render(<Creature setup={makeSetup()} stage="kid" />).container.querySelectorAll('[data-sparkle]')).toHaveLength(0)
+    const { container } = render(<Creature setup={makeSetup()} stage="ready" />)
+    expect(container.querySelectorAll('[data-sparkle]')).toHaveLength(3)
     expect(container.querySelector('[data-layer="glow"]')).not.toBeNull()
   })
 })
@@ -46,7 +46,7 @@ describe('Creature layers', () => {
     const { container } = render(<Creature setup={makeSetup()} stage="ready" />)
     const layers = [...container.querySelector('.creature-bob')!.children].map((c) => c.getAttribute('data-layer'))
     expect(layers).toEqual([
-      'glow', 'tail', 'body', 'eyes', 'brows', 'mouth', 'head', 'arms', 'accessory', 'prop', 'badge', 'nameTag', 'bubble',
+      'glow', 'tail', 'body', 'eyes', 'brows', 'mouth', 'head', 'arms', 'accessory', 'badge', 'nameTag', 'bubble', 'sparkles',
     ])
   })
 })

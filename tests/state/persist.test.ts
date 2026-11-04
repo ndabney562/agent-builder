@@ -20,7 +20,7 @@ describe('persist', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('round-trips', () => {
-    const s = makeSetup({ about: { 'meal-planner': { diet: 'vegan' } }, neverDo: 'x' })
+    const s = makeSetup({ neverDo: 'x' })
     expect(saveSetup(s)).toBe(true)
     expect(loadSetup()).toEqual({ setup: s, storageOk: true })
   })
@@ -41,14 +41,26 @@ describe('persist', () => {
   it.each([
     ['not json', 'not json'],
     ['version 0', JSON.stringify({ version: 0 })],
-    ['astrologer job', JSON.stringify({ ...makeSetup(), job: 'astrologer' })],
+    ['version 3', JSON.stringify({ ...makeSetup(), version: 3 })],
     ['bad color', JSON.stringify(makeSetup({ look: { ...makeSetup().look, color: 'red' } }))],
-    ['bad about key', JSON.stringify({ ...makeSetup(), about: { astrologer: { a: 'b' } } })],
-    ['bad step', JSON.stringify({ ...makeSetup(), step: 12 })],
+    ['bad step', JSON.stringify({ ...makeSetup(), step: 10 })],
+    ['v1 bad step', JSON.stringify({ ...makeSetup(), version: 1, step: 12, furthestStep: 12 })],
   ])('invalid (%s) -> null and key removed', (_n, raw) => {
     store.setItem(STORAGE_KEY, raw)
     expect(loadSetup().setup).toBeNull()
     expect(store.getItem(STORAGE_KEY)).toBeNull()
+  })
+  it('moves a v1 save onto the new steps and drops its job and answers', () => {
+    const v1 = { ...makeSetup(), version: 1, step: 8, furthestStep: 10, job: 'meal-planner', about: { 'meal-planner': { diet: 'vegan' } } }
+    store.setItem(STORAGE_KEY, JSON.stringify(v1))
+    const { setup } = loadSetup()
+    expect(setup).toEqual(makeSetup({ step: 7, furthestStep: 8 }))
+    expect(setup).not.toHaveProperty('job')
+    expect(setup).not.toHaveProperty('about')
+  })
+  it('a v1 save on the old job step lands on the name step', () => {
+    store.setItem(STORAGE_KEY, JSON.stringify({ ...makeSetup(), version: 1, step: 4, furthestStep: 5, job: null, about: {} }))
+    expect(loadSetup().setup).toMatchObject({ version: 2, step: 4, furthestStep: 4 })
   })
   it('eraseAll removes the key', () => {
     saveSetup(makeSetup())

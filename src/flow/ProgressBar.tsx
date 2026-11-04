@@ -1,13 +1,13 @@
-import { STAGE_ORDER } from '../core/constants'
+import { STAGE_ORDER, TOTAL_STEPS } from '../core/constants'
 import type { Stage, StepNumber } from '../core/types'
 
-export const TOTAL_STEPS = 11
+export { TOTAL_STEPS }
 
 /** What the creature is up to at each stage, shown under the growth path. */
 export const STAGE_LABEL: Record<Stage, string> = {
   egg: 'Waiting to hatch',
   hatchling: 'Just hatched',
-  sprout: 'Found its job',
+  sprout: 'Got its name',
   kid: 'Growing a personality',
   grown: 'All grown up',
   ready: 'Ready to go home',
@@ -16,7 +16,7 @@ export const STAGE_LABEL: Record<Stage, string> = {
 /**
  * A growth path instead of a step counter: one evenly spaced dot per creature stage, and a line
  * that fills up to the stage reached. Stages never go backward, so going Back never shrinks it.
- * Screen readers still hear "Step N of 11".
+ * Screen readers still hear "Step N of 9".
  */
 export function ProgressBar({ step, stage }: { step: StepNumber; stage: Stage }) {
   const reached = STAGE_ORDER.indexOf(stage)
