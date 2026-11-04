@@ -1,0 +1,9 @@
+// Cloudflare Worker that serves the built site. Read by `wrangler deploy` (main) and `wrangler versions upload` (other branches).
+{
+  "name": "agent-builder",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
