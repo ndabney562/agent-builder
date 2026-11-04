@@ -67,6 +67,15 @@ describe('reducer', () => {
     expect(s.personality).toEqual({ tone: 'serious', length: 'middle', directness: 'middle' })
     expect(s.neverDo).toBe('no spoilers')
   })
+  it('setBody gives the robot an antenna and the blob round ears, unless a head part was picked', () => {
+    let s = reducer(makeSetup(), { type: 'setBody', body: 'robot' })
+    expect(s.look.head).toBe('antenna')
+    s = reducer(s, { type: 'setBody', body: 'blob' })
+    expect(s.look.head).toBe('round-ears')
+    s = reducer(s, { type: 'setLook', look: { head: 'horns' } })
+    s = reducer(s, { type: 'setBody', body: 'robot' })
+    expect(s.look.head).toBe('horns')
+  })
   it('setLook merges and ignores invalid color', () => {
     let s = reducer(makeSetup(), { type: 'setLook', look: { eyes: 'dot', color: '#112233' } })
     expect(s.look.eyes).toBe('dot')

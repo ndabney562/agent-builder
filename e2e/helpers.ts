@@ -64,7 +64,7 @@ export async function walkTo(
   await page.getByRole('button', { name: 'Hatch my helper' }).click()
 
   if (await at(2)) return
-  await page.getByRole('button', { name: /^ChatGPT/ }).click()
+  await page.getByRole('button', { name: 'Continue with ChatGPT' }).click()
 
   if (await at(3)) return
   await page.getByRole('button', { name: new RegExp(`${walk.body} egg`, 'i') }).click()
@@ -82,7 +82,10 @@ export async function walkTo(
     await expect(progress(page, n)).toBeVisible()
     if (n === 8) {
       for (const [question, answer] of Object.entries(walk.about ?? {})) {
-        await page.getByLabel(question, { exact: true }).fill(answer)
+        const input = page.getByLabel(question, { exact: true })
+        // Later questions sit under "More about me".
+        if (!(await input.isVisible())) await page.getByText(/^More about me/).click()
+        await input.fill(answer)
       }
     }
     await onStep?.(n)

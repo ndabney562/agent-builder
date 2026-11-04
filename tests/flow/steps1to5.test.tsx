@@ -187,14 +187,11 @@ describe('step 2', () => {
     trackMock.mockClear()
   })
 
-  it('Claude and Gemini are disabled and show Coming soon', () => {
+  it('ChatGPT is the one main choice; Claude and Gemini are tucked away as coming soon', () => {
     renderAt({ step: 2, furthestStep: 2 })
-    const claude = screen.getByRole('button', { name: /Claude/ })
-    expect(claude).toBeDisabled()
-    expect(claude).toHaveTextContent('Coming soon')
-    const gemini = screen.getByRole('button', { name: /Gemini/ })
-    expect(gemini).toBeDisabled()
-    expect(gemini).toHaveTextContent('Coming soon')
+    expect(screen.getByRole('button', { name: 'Continue with ChatGPT' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Claude|Gemini/ })).toBeNull()
+    expect(screen.getByText('Other apps are coming').closest('details')).toHaveTextContent('Claude and Gemini are coming soon.')
   })
 
   it('has a sign-up guide for people without ChatGPT', () => {
@@ -207,7 +204,7 @@ describe('step 2', () => {
   it('tapping ChatGPT sets the app and moves on', async () => {
     const user = userEvent.setup()
     renderAt({ step: 2, furthestStep: 2 })
-    await user.click(screen.getByRole('button', { name: /^ChatGPT/ }))
+    await user.click(screen.getByRole('button', { name: 'Continue with ChatGPT' }))
     expect(saved().app).toBe('chatgpt')
     expect(screen.getByText('Step 3 of 11')).toBeInTheDocument()
   })

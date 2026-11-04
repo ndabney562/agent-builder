@@ -1,4 +1,4 @@
-import { newSetup, STAGE_ORDER } from '../core/constants'
+import { DEFAULT_HEAD, newSetup, STAGE_ORDER } from '../core/constants'
 import type { AppId, BodyType, JobId, Look, Personality, Setup, Stage, StepNumber } from '../core/types'
 
 export type Action =
@@ -39,7 +39,12 @@ export function reducer(state: Setup, action: Action): Setup {
       }
     }
     case 'setApp': return { ...state, app: action.app }
-    case 'setBody': return { ...state, body: action.body }
+    case 'setBody': {
+      // Swap in the new body's starting head part, unless the user already picked one.
+      const untouched = state.look.head === DEFAULT_HEAD.blob || state.look.head === DEFAULT_HEAD.robot
+      const look = untouched ? { ...state.look, head: DEFAULT_HEAD[action.body] } : state.look
+      return { ...state, body: action.body, look }
+    }
     case 'setJob': return { ...state, job: action.job }
     case 'setName': return { ...state, name: action.name }
     case 'setPersonality': return { ...state, personality: { ...state.personality, ...action.personality } }

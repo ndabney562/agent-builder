@@ -19,7 +19,7 @@ async function walkToStep6(page: Page, check?: () => Promise<void>) {
   await expect(progress(page, 2)).toBeVisible()
   await page.getByText('No ChatGPT account yet?').click()
   await check?.()
-  await page.getByRole('button', { name: /^ChatGPT/ }).click()
+  await page.getByRole('button', { name: 'Continue with ChatGPT' }).click()
 
   await expect(progress(page, 3)).toBeVisible()
   await check?.()

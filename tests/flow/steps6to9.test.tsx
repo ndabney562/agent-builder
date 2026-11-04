@@ -97,30 +97,52 @@ describe('step 6', () => {
 })
 
 describe('step 7', () => {
-  it('has five radio groups and a colour input', () => {
+  it('shows one part at a time as tabs, with a picture for every option', async () => {
+    const user = userEvent.setup()
     renderAt(at7)
-    for (const g of [/eyes/i, /head/i, /tail/i, /pattern/i, /accessory/i]) {
-      expect(screen.getByRole('radiogroup', { name: g })).toBeInTheDocument()
-    }
-    expect(screen.getByLabelText(/colou?r/i)).toHaveAttribute('type', 'color')
+    const tabs = screen.getAllByRole('tab').map((t) => t.textContent)
+    expect(tabs).toEqual(['Eyes', 'Head', 'Tail', 'Pattern', 'Accessory', 'Color'])
+    expect(screen.getByRole('tab', { name: 'Eyes' })).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getAllByRole('radiogroup')).toHaveLength(1)
+    expect(screen.getByRole('radiogroup', { name: 'Eyes' }).querySelectorAll('svg.creature-thumb')).toHaveLength(6)
+    await user.click(screen.getByRole('tab', { name: 'Accessory' }))
+    expect(screen.getByRole('radiogroup', { name: 'Accessory' }).querySelectorAll('svg.creature-thumb')).toHaveLength(9)
+  })
+
+  it('arrow keys move between parts', async () => {
+    const user = userEvent.setup()
+    renderAt(at7)
+    screen.getByRole('tab', { name: 'Eyes' }).focus()
+    await user.keyboard('{ArrowRight}')
+    expect(screen.getByRole('tab', { name: 'Head' })).toHaveFocus()
+    expect(screen.getByRole('radiogroup', { name: 'Head' })).toBeInTheDocument()
+    await user.keyboard('{ArrowLeft}{ArrowLeft}')
+    expect(screen.getByRole('tab', { name: 'Color' })).toHaveFocus()
   })
 
   it('choosing options dispatches setLook and updates the live preview', async () => {
     const user = userEvent.setup()
     renderAt(at7)
     await user.click(screen.getByRole('radio', { name: 'Sleepy eyes' }))
+    await user.click(screen.getByRole('tab', { name: 'Head' }))
     await user.click(screen.getByRole('radio', { name: 'Cat ears' }))
+    await user.click(screen.getByRole('tab', { name: 'Pattern' }))
     await user.click(screen.getByRole('radio', { name: 'Spots' }))
     expect(saved().look.eyes).toBe('sleepy')
     expect(saved().look.head).toBe('cat-ears')
     expect(saved().look.pattern).toBe('spots')
+    await user.click(screen.getByRole('tab', { name: 'Head' }))
     expect(screen.getByRole('radio', { name: 'Cat ears' })).toBeChecked()
-    expect(document.querySelector('svg.creature')?.getAttribute('aria-label')).toMatch(/cat ears/)
+    expect(document.querySelector('.creature-preview svg.creature')?.getAttribute('aria-label')).toMatch(/cat ears/)
   })
 
-  it('colour input updates the look', () => {
+  it('color swatches and the any-color picker update the look', async () => {
+    const user = userEvent.setup()
     renderAt(at7)
-    fireEvent.change(screen.getByLabelText(/colou?r/i), { target: { value: '#ff0000' } })
+    await user.click(screen.getByRole('tab', { name: 'Color' }))
+    await user.click(screen.getByRole('radio', { name: 'Navy' }))
+    expect(saved().look.color).toBe('#24346B')
+    fireEvent.change(screen.getByLabelText('Any color'), { target: { value: '#ff0000' } })
     expect(saved().look.color).toBe('#ff0000')
   })
 
@@ -175,7 +197,7 @@ describe('step 8', () => {
   it('Skip also moves on', async () => {
     const user = userEvent.setup()
     renderAt(at8)
-    await user.click(screen.getByRole('button', { name: 'Skip' }))
+    await user.click(screen.getByRole('button', { name: 'Skip for now' }))
     expect(screen.getByText('Step 9 of 11')).toBeInTheDocument()
   })
 })

@@ -100,3 +100,20 @@ describe('smooth growth', () => {
     }
   })
 })
+
+describe('framing', () => {
+  it('the camera zooms in on small stages and not at full size', () => {
+    const cam = (stage: 'hatchling' | 'grown') =>
+      (render(<Creature setup={makeSetup()} stage={stage} />).container.querySelector('.creature-camera') as SVGElement).style.transform
+    expect(cam('hatchling')).toMatch(/scale\(1\.49/)
+    expect(cam('grown')).toMatch(/scale\(1\)/)
+  })
+  it('frame crops the picture and thumb draws a still close-up without the speech bubble', () => {
+    const framed = render(<Creature setup={makeSetup()} frame="0 96 512 404" />).container.querySelector('svg')!
+    expect(framed).toHaveAttribute('viewBox', '0 96 512 404')
+    const thumb = render(<Creature setup={makeSetup()} stage="grown" thumb="100 100 200 200" />).container.querySelector('svg')!
+    expect(thumb).toHaveClass('creature-thumb')
+    expect(thumb).toHaveAttribute('viewBox', '100 100 200 200')
+    expect(thumb.querySelector('[data-layer="bubble"]')).toBeNull()
+  })
+})
