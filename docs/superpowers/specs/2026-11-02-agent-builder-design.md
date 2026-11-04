@@ -34,7 +34,7 @@
 - ChatGPT Projects are on every plan including Free, at no extra cost, unlimited per account. Project instructions apply only inside the project and override global custom instructions.
 - On Free, Plus and Pro, project content may be used for training if "Improve the model for everyone" is on.
 - Plugins are skipped for v1: new, unclear availability on personal accounts, too technical for beginners. Revisit for v2.
-- Re-check all of this before every release (launch checklist).
+- Re-check all of this before every release (launch checklist). Last re-checked 2026-11-04: all still true; see `docs/launch-checks-2026-11-04.md`.
 
 ## User flow (11 steps, under 10 minutes)
 1. **Landing.** "Hatch your own AI helper in 10 minutes." One button.
