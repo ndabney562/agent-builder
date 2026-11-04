@@ -4,10 +4,10 @@ Free website where absolute beginners hatch and raise a cartoon creature that be
 
 - **Repo URL:** https://github.com/ndabney562/agent-builder (private)
 - **Branch:** `main` (default; v1 merged 2026-11-02). New work on feature branches.
-- **Live site:** https://agent-builder.hatchahelper.workers.dev (Cloudflare Worker, built from `main` on every push: `npm run build`, build variables `VITE_GOATCOUNTER_CODE`, `NODE_VERSION=22`).
+- **Live site:** https://agent-builder.eugeneicks.workers.dev (since 2026-11-04; the old `hatchahelper` address is gone) (Cloudflare Worker, built from `main` on every push: `npm run build`, build variables `VITE_GOATCOUNTER_CODE`, `NODE_VERSION=22`).
 - **Hosting account:** a Cloudflare account used only for Agent.Builder (Hide My Email address labelled "Agent.Builder"). Never shared with other projects.
 - **Analytics:** GoatCounter, site code `noah` (noah.goatcounter.com), counts only.
-- **Test command:** `npm run test:all`. Against the live site: `BASE_URL=https://agent-builder.hatchahelper.workers.dev npx playwright test e2e/full-flow.spec.ts e2e/a11y.spec.ts`
+- **Test command:** `npm run test:all`. Against the live site: `BASE_URL=https://agent-builder.eugeneicks.workers.dev npx playwright test e2e/full-flow.spec.ts e2e/a11y.spec.ts`
 - **Stack:** Vite + React + TypeScript, PWA, free static hosting. No server in v1.
 
 ## Scope verdict

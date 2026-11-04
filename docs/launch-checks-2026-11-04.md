@@ -3,7 +3,7 @@
 Automated and web-source parts of `docs/launch-checklist.md`. Phone walkthrough, real screenshots, GoatCounter dashboard and friend test stay with Noah.
 
 ## 1. Playwright against the live site
-Run: `BASE_URL=https://agent-builder.hatchahelper.workers.dev npx playwright test e2e/full-flow.spec.ts e2e/a11y.spec.ts`
+Run: `BASE_URL=https://agent-builder.eugeneicks.workers.dev npx playwright test e2e/full-flow.spec.ts e2e/a11y.spec.ts`
 
 - Result: 6/6 pass (full flow, axe on all 11 steps, reduced motion; iPhone/WebKit and Android/Chromium).
 - First run failed: GoatCounter answered 429 (rate limit) to counts sent at test-click speed. Fix: the e2e helpers now answer the count endpoint locally, so test runs never add to the real counts, and the full-flow spec checks every counted path is a whitelisted event with no personal text.
