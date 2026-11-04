@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { initAnalytics } from './analytics/track'
 import { Flow } from './flow/Flow'
+import { WelcomeBack } from './flow/WelcomeBack'
 import { SetupProvider } from './state/SetupContext'
 
 export default function App() {
@@ -9,7 +10,9 @@ export default function App() {
   }, [])
   return (
     <SetupProvider>
-      <Flow />
+      <WelcomeBack>
+        <Flow />
+      </WelcomeBack>
     </SetupProvider>
   )
 }
