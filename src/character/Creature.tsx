@@ -4,7 +4,7 @@ import { cleanText } from '../core/clean'
 import type { Setup, Stage } from '../core/types'
 import { describeCreature } from './describe'
 import {
-  ACCESSORIES, Arms, BADGE, BodyShape, Bubble, BROWS, ClosedEyes, Egg, EYES, HEADS, MOUTHS,
+  ACCESSORIES, Arms, BADGE, BodyShape, Bubble, BROWS, ClosedEyes, Egg, EYES, faceInk, HEADS, MOUTHS,
   PATTERNS, PROPS, Sparkle, SPARKLE_SPOTS, TAILS,
 } from './parts'
 import { GROUND, POSES, type Anchor, type Pose } from './poses'
@@ -65,6 +65,7 @@ export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: S
   const Head = HEADS[look.head]
   const Accessory = ACCESSORIES[look.accessory]
   const Prop = job ? PROPS[job] : null
+  const ink = faceInk(body, look.color)
   const bodyTransform = `translate(${GROUND[0]} ${GROUND[1]}) scale(${pose.size}) translate(${-GROUND[0]} ${-GROUND[1]})`
   const nameW = Math.max(70, name.length * 13 + 24)
   const showFace = atLeast(st, 'kid') || reveal?.face === true
@@ -84,10 +85,10 @@ export function Creature({ setup, stage, id, reveal }: { setup: Setup; stage?: S
           <g data-layer="pattern" clipPath={`url(#${clipId})`}><Pattern /></g>
         </g>
         <At pose={pose} anchor="eyes" layer="eyes">
-          <g className="creature-eyes" style={{ transform: 'scaleY(var(--eye-scale))', transformBox: 'fill-box', transformOrigin: 'center' }}>{pose.eyesOpen ? <Eyes /> : <ClosedEyes />}</g>
+          <g className="creature-eyes" style={{ transform: 'scaleY(var(--eye-scale))', transformBox: 'fill-box', transformOrigin: 'center' }}>{pose.eyesOpen ? <Eyes ink={ink} /> : <ClosedEyes ink={ink} />}</g>
         </At>
-        {showFace && <At pose={pose} anchor="brows" layer="brows"><Brows /></At>}
-        {showFace && <At pose={pose} anchor="mouth" layer="mouth"><Mouth /></At>}
+        {showFace && <At pose={pose} anchor="brows" layer="brows"><Brows ink={ink} /></At>}
+        {showFace && <At pose={pose} anchor="mouth" layer="mouth"><Mouth ink={ink} /></At>}
         <At pose={pose} anchor="head" layer="head"><Head color={look.color} /></At>
         {pose.arms && (
           <g data-layer="arms" transform={bodyTransform}><Arms body={body} color={look.color} /></g>

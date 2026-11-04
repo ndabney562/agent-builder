@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { Creature } from '../../src/character/Creature'
 import { CreatureBoundary } from '../../src/character/CreatureBoundary'
+import { accent, faceInk } from '../../src/character/parts'
 import { makeSetup } from '../helpers/makeSetup'
 
 describe('Creature', () => {
@@ -63,5 +64,22 @@ describe('CreatureBoundary', () => {
     )
     const img = screen.getByAltText('Your creature (simple picture)')
     expect(img).toHaveAttribute('src', '/fallback/robot.svg')
+  })
+})
+
+describe('art colors', () => {
+  it('accent darkens light colors, lightens dark ones, and gives near-white bodies green', () => {
+    expect(accent('#7FC8A9')).toBe('#5b907a')
+    expect(accent('#24346b')).toBe('#7c85a6')
+    expect(accent('#fbf6ea')).toBe('#a9d86e')
+  })
+  it('face is light on the robot screen and on dark blobs, dark on light blobs', () => {
+    expect(faceInk('robot', '#fbf6ea')).toBe('#72e4f2')
+    expect(faceInk('blob', '#fbf6ea')).toBe('#1f1f26')
+    expect(faceInk('blob', '#24346b')).toBe('#fbf6ea')
+  })
+  it('a dark blob draws its eyes in the light face color', () => {
+    const { container } = render(<Creature setup={makeSetup({ look: { ...makeSetup().look, color: '#24346b' } })} />)
+    expect(container.querySelector('[data-layer="eyes"] ellipse')).toHaveAttribute('fill', '#fbf6ea')
   })
 })
