@@ -79,8 +79,8 @@ export function Step10Home({ onNext }: StepProps) {
 
         <li className="home-step">
           <h3 className="home-step-title">Paste the instructions</h3>
-          <p>Open the project's settings, tap Instructions, and paste.</p>
-          <HowTo file="open-settings.png" alt="A ChatGPT project page with its settings button at the top" />
+          <p>In the project, tap the ••• menu, choose Project settings, and paste into Instructions.</p>
+          <HowTo file="open-settings.png" alt="A ChatGPT project page with its ••• menu open and Project settings showing" />
           <HowTo file="paste-instructions.png" alt="The project's Instructions box with the copied instructions pasted in" />
           <CopyButton
             text={out.instructions}
@@ -125,7 +125,9 @@ export function Step10Home({ onNext }: StepProps) {
         {lookOpen && (
           <div id={backupId} className="backup-path">
             <p>If you can't find projects, or your screens don't match, use this instead:</p>
-            <p>ChatGPT Settings → Personalization → Custom instructions → paste the same instructions.</p>
+            <p>Paste the same instructions into ChatGPT's custom instructions.</p>
+            <p>On a phone: Settings → Customize ChatGPT → Custom instructions.</p>
+            <p>On a computer: Settings → Personalization → turn on Enable customization → Custom instructions.</p>
             <p className="backup-note">Note: this applies to all your chats, not just one project.</p>
           </div>
         )}

@@ -27,7 +27,7 @@ Compared with the Help Center's "Projects in ChatGPT" and "ChatGPT Custom Instru
 3. **"Looks different?" backup path: out of date for phones.** App says Settings → Personalization → Custom instructions. That is the web/desktop path, and it needs "Enable customization" switched on. On iOS and Android the Help Center path goes through Settings → Customize ChatGPT.
 4. **Step 11:** "Open the project, start a new chat" matches.
 
-Copy changes are left for Noah to approve.
+Noah approved fixes 2 and 3 on 2026-11-04; both are in Step 10 now.
 
 ## Sources
 - https://help.openai.com/en/articles/10169521-projects-in-chatgpt

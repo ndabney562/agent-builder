@@ -92,6 +92,11 @@ describe('step 10', () => {
     expect(text).toContain(out.firstUserMessage)
   })
 
+  it('paste step names the ••• menu and Project settings', () => {
+    renderAt(at10)
+    expect(screen.getByText(/••• menu.*Project settings/)).toBeInTheDocument()
+  })
+
   it('Looks different? counts once per open and shows the backup path', async () => {
     const user = userEvent.setup()
     renderAt(at10)
@@ -100,7 +105,9 @@ describe('step 10', () => {
     await user.click(toggle)
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
     expect(trackMock).toHaveBeenCalledWith({ name: 'looks-different' })
-    expect(screen.getByText(/Personalization/)).toBeInTheDocument()
+    // Phones and computers reach custom instructions by different menus.
+    expect(screen.getByText(/On a phone: .*Customize ChatGPT/)).toBeInTheDocument()
+    expect(screen.getByText(/On a computer: .*Personalization.*Enable customization/)).toBeInTheDocument()
     expect(screen.getByText(/all your chats/)).toBeInTheDocument()
     await user.click(toggle)
     expect(trackMock.mock.calls.filter(([e]) => e.name === 'looks-different')).toHaveLength(1)
