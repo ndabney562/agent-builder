@@ -73,14 +73,14 @@ export function Step10Home({ onNext }: StepProps) {
       <ol className="home-steps">
         <li className="home-step">
           <h3 className="home-step-title">Create the project</h3>
-          <p>{`In ChatGPT, tap New project. Name it ${name} and pick the color closest to ${colorName(setup.look.color)}.`}</p>
-          <HowTo file="create-project.png" alt="ChatGPT menu with the New project button, then the box for the project name and color" />
+          <p>{`In ChatGPT, tap New project and name it ${name}. If it offers a color, pick the one closest to ${colorName(setup.look.color)}.`}</p>
+          <HowTo file="create-project.png" alt="ChatGPT's New project screen with the name typed in" />
         </li>
 
         <li className="home-step">
           <h3 className="home-step-title">Paste the instructions</h3>
-          <p>In the project, tap the ••• menu, choose Project settings, and paste into Instructions.</p>
-          <HowTo file="open-settings.png" alt="A ChatGPT project page with its ••• menu open and Project settings showing" />
+          <p>In the project, tap the ••• menu, then Edit instructions (on a computer it's Project settings). Paste, then tap Save.</p>
+          <HowTo file="open-settings.png" alt="A ChatGPT project's ••• menu open, showing Edit instructions" />
           <HowTo file="paste-instructions.png" alt="The project's Instructions box with the copied instructions pasted in" />
           <CopyButton
             text={out.instructions}
@@ -94,7 +94,7 @@ export function Step10Home({ onNext }: StepProps) {
           <h3 className="home-step-title">Say hi</h3>
           <p>Start a new chat inside the project and send this first message:</p>
           <p className="first-message">{out.firstUserMessage}</p>
-          <HowTo file="say-hi.png" alt="A new chat inside the project with the first message typed in" />
+          <HowTo file="say-hi.png" alt="A new chat inside the project with the first message typed in, ready to send" />
           <CopyButton text={out.firstUserMessage} label="Copy first message" className="btn btn-secondary" />
         </li>
 
