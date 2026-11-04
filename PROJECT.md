@@ -7,7 +7,7 @@ Free website where absolute beginners hatch and raise a cartoon creature that be
 - **Live site:** https://agent-builder.hatchahelper.workers.dev (Cloudflare Worker, built from `main` on every push: `npm run build`, build variables `VITE_GOATCOUNTER_CODE`, `NODE_VERSION=22`).
 - **Hosting account:** a Cloudflare account used only for Agent.Builder (Hide My Email address labelled "Agent.Builder"). Never shared with other projects.
 - **Analytics:** GoatCounter, site code `noah` (noah.goatcounter.com), counts only.
-- **Test command:** `npm run test:all`
+- **Test command:** `npm run test:all`. Against the live site: `BASE_URL=https://agent-builder.hatchahelper.workers.dev npx playwright test e2e/full-flow.spec.ts e2e/a11y.spec.ts`
 - **Stack:** Vite + React + TypeScript, PWA, free static hosting. No server in v1.
 
 ## Scope verdict
@@ -34,7 +34,7 @@ The 13 tasks of `docs/superpowers/plans/2026-11-02-agent-builder-v1.md`; tick ea
 - [x] Task 9: take it home and first chat (steps 10-11)
 - [x] Task 10: PWA, phone tests, accessibility
 - [ ] Task 11: behavior-test harness (Codex) — skipped for v1
-- [ ] Task 12: hosting and launch checklist — Steps 1–2 done (`docs/launch-checklist.md`, live site); Steps 3–4 (launch checklist on the live site) to do
+- [ ] Task 12: hosting and launch checklist — Steps 1–2 done (`docs/launch-checklist.md`, live site); Step 3 automated part done 2026-11-04 (live Playwright, platform facts, how-to review: `docs/launch-checks-2026-11-04.md`); phone walkthrough, screenshots, GoatCounter dashboard and friend test to do (Noah)
 - [ ] Task 13: final art — skipped for v1
 
 ## Ideas (after v1)

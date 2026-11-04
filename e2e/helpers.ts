@@ -13,6 +13,23 @@ export async function noHorizontalScroll(page: Page) {
   expect(scroll).toBeLessThanOrEqual(client)
 }
 
+/** Paths of every GoatCounter count the page sent, per page. */
+export const sentCounts = new WeakMap<Page, string[]>()
+
+/**
+ * Answers GoatCounter's count endpoint locally, so test runs against the live site
+ * never add to the real counts (or hit its rate limit), and records each counted path.
+ */
+export async function stubCounts(page: Page) {
+  if (sentCounts.has(page)) return
+  const paths: string[] = []
+  sentCounts.set(page, paths)
+  await page.route('https://*.goatcounter.com/count**', (route) => {
+    paths.push(new URL(route.request().url()).searchParams.get('p') ?? '')
+    return route.fulfill({ status: 204 })
+  })
+}
+
 export interface Walk {
   body: 'blob' | 'robot'
   /** Visible job card title, e.g. "Week planner". */
@@ -41,6 +58,7 @@ export async function walkTo(
     return n >= target
   }
 
+  await stubCounts(page)
   await page.goto(opts.goto ?? '/')
   if (await at(1)) return
   await page.getByRole('button', { name: 'Start' }).click()

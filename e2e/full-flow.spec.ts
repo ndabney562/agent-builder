@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { noHorizontalScroll, PHONE_WIDTH, walkTo, type Walk } from './helpers.ts'
+import { noHorizontalScroll, PHONE_WIDTH, sentCounts, walkTo, type Walk } from './helpers.ts'
 
 const WALKS: Record<string, Walk> = {
   iphone: {
@@ -43,6 +43,13 @@ test('all 11 steps end at the ready stage with no errors and no sideways scroll 
   // The about-you answer made it into what was saved.
   const raw = await page.evaluate<string | null>("localStorage.getItem('agentbuilder:v1')")
   for (const answer of Object.values(walk.about ?? {})) expect(raw).toContain(answer)
+
+  // Counts (sent only where a GoatCounter code is built in) are whitelisted paths with no personal text.
+  const counted = sentCounts.get(page) ?? []
+  for (const path of counted) {
+    expect(path).toMatch(/^(started|step-viewed\/(1[01]?|[2-9])|hatched\/(blob|robot)|job-picked\/[a-z-]+)$/)
+  }
+  if (process.env.BASE_URL) expect(counted).toContain('started')
 
   expect(errors).toEqual([])
 })
