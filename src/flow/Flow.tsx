@@ -120,19 +120,25 @@ export function Flow() {
         )}
         <h1 className="app-name">{APP_NAME}</h1>
       </header>
-      <ProgressBar step={step} stage={setup.stage} />
-      {!storageOk && <p className="save-note">{SAVE_BLOCKED_NOTE}</p>}
-      <StageUp line={pop} />
-      {showPreview && (
-        <div className="creature-preview">
-          <CreatureBoundary body={setup.body}>
-            <Creature setup={setup} reveal={reveal} />
-          </CreatureBoundary>
+      {/* One region for the creature and its growth, so nothing sits outside a landmark. */}
+      <section className="creature-stage" aria-label="Your creature">
+        <ProgressBar step={step} stage={setup.stage} />
+        {!storageOk && <p className="save-note">{SAVE_BLOCKED_NOTE}</p>}
+        {/* The growth message floats over the creature, so it never pushes the question down. */}
+        <div className="creature-frame">
+          <StageUp line={pop} />
+          {showPreview && (
+            <div className="creature-preview">
+              <CreatureBoundary body={setup.body}>
+                <Creature setup={setup} reveal={reveal} />
+              </CreatureBoundary>
+            </div>
+          )}
         </div>
-      )}
-      <p className="visually-hidden" aria-live="polite">
-        {step >= 3 ? describeCreature(setup, setup.stage) : ''}
-      </p>
+        <p className="visually-hidden" aria-live="polite">
+          {step >= 3 ? describeCreature(setup, setup.stage) : ''}
+        </p>
+      </section>
       <main ref={mainRef} tabIndex={-1} className="step" data-dir={dir}>
         <Step key={step} onNext={onNext} />
       </main>

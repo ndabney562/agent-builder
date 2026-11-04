@@ -25,7 +25,7 @@ test('stored corrupt JSON opens the app at step 1', async ({ page }) => {
   await page.evaluate(`localStorage.setItem(${JSON.stringify(STORAGE_KEY)}, '{"version":1,"step":7,')`)
   await page.reload()
   await expect(progress(page, 1)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hatch my helper' })).toBeVisible()
   expect(errors).toEqual([])
 })
 

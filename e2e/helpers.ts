@@ -61,7 +61,7 @@ export async function walkTo(
   await stubCounts(page)
   await page.goto(opts.goto ?? '/')
   if (await at(1)) return
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Hatch my helper' }).click()
 
   if (await at(2)) return
   await page.getByRole('button', { name: /^ChatGPT/ }).click()
