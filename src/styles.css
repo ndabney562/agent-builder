@@ -396,6 +396,7 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .confirm-title { margin: 0 0 8px; font-size: 1.25rem; }
 .confirm-box p { margin: 0 0 14px; }
 .confirm-actions { display: flex; flex-direction: column; gap: 8px; }
+.welcome-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 
 @media (prefers-reduced-motion: reduce) {
   .celebrate { animation: none !important; }

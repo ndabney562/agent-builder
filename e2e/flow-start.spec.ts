@@ -1,4 +1,6 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { stubCounts, walkTo } from './helpers.ts'
 
 const progress = (page: Page, n: number) => page.getByText(`Step ${n} of 11`, { exact: true })
 
@@ -86,4 +88,34 @@ test('in-app Back goes to the previous step', async ({ page }) => {
 test('No horizontal scroll at width 360', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 })
   await walkToStep6(page, () => noHorizontalScroll(page))
+})
+
+test('A new tab with saved progress asks to continue; the welcome screen passes axe', async ({ page, context }) => {
+  await walkTo(page, 6)
+  const tab = await context.newPage()
+  await tab.setViewportSize({ width: 360, height: 740 })
+  await stubCounts(tab)
+  await tab.goto('/')
+  await expect(tab.getByRole('heading', { name: 'Welcome back!' })).toBeVisible()
+  await expect(tab.getByText(/is waiting on step 6 of 11/)).toBeVisible()
+  await noHorizontalScroll(tab)
+  const { violations } = await new AxeBuilder({ page: tab }).analyze()
+  expect(violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([])
+
+  await tab.getByRole('button', { name: 'Continue' }).click()
+  await expect(progress(tab, 6)).toBeVisible()
+  // A reload in the same tab goes straight back to the step.
+  await tab.reload()
+  await expect(progress(tab, 6)).toBeVisible()
+})
+
+test('Start over on the welcome screen erases and opens step 1', async ({ page, context }) => {
+  await walkTo(page, 4)
+  const tab = await context.newPage()
+  await stubCounts(tab)
+  await tab.goto('/')
+  await tab.getByRole('button', { name: 'Start over' }).click()
+  await tab.getByRole('button', { name: 'Erase everything' }).click()
+  await expect(progress(tab, 1)).toBeVisible()
+  expect(await tab.evaluate<string | null>("localStorage.getItem('agentbuilder:v1')")).toBeNull()
 })
