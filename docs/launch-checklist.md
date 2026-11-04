@@ -5,7 +5,8 @@ Run on the deployed preview URL before every release. Automated part: `BASE_URL=
 ## From the spec
 - [x] Re-check ChatGPT Projects steps and screenshots against the live app (iPhone ChatGPT app, 2026-11-04; Android not checked).
 - [ ] Full 162-setup behavior run passes the bar.
-- [ ] iPhone Safari + Android Chrome walkthrough.
+- [x] iPhone Safari walkthrough (Noah, 2026-11-04: all good).
+- [ ] Android Chrome walkthrough.
 - [x] Reduced motion check (Playwright on the live site, 2026-11-04).
 - [ ] Screen reader check (axe passes on all 11 steps live; a real VoiceOver/TalkBack pass is still to do).
 - [x] Usage counts arrive and contain no personal text (Noah checked the dashboard, 2026-11-04).
