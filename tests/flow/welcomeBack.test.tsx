@@ -26,7 +26,7 @@ describe('welcome back', () => {
   it('a first visit goes straight to the landing step', () => {
     visitWith(null)
     expect(screen.queryByRole('heading', { name: /welcome back/i })).toBeNull()
-    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hatch my helper' })).toBeInTheDocument()
   })
 
   it('saved progress asks to continue or start over, naming the creature and how far it got', () => {
@@ -63,7 +63,7 @@ describe('welcome back', () => {
     visitWith(makeSetup())
     await userEvent.click(screen.getByRole('button', { name: 'Start over' }))
     await userEvent.click(screen.getByRole('button', { name: 'Erase everything' }))
-    expect(screen.getByRole('button', { name: 'Start' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hatch my helper' })).toBeInTheDocument()
     expect(localStorage.getItem(STORAGE_KEY)).toBeNull()
   })
 

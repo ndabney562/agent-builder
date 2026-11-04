@@ -14,7 +14,7 @@ async function walkToStep6(page: Page, check?: () => Promise<void>) {
   await page.goto('/')
   await expect(progress(page, 1)).toBeVisible()
   await check?.()
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Hatch my helper' }).click()
 
   await expect(progress(page, 2)).toBeVisible()
   await page.getByText('No ChatGPT account yet?').click()
@@ -119,4 +119,15 @@ test('Start over on the welcome screen erases and opens step 1', async ({ page, 
   await tab.getByRole('button', { name: 'Erase everything' }).click()
   await expect(progress(tab, 1)).toBeVisible()
   expect(await tab.evaluate<string | null>("localStorage.getItem('agentbuilder:v1')")).toBeNull()
+})
+
+test('the growth message floats over the creature and never moves the question', async ({ page }) => {
+  await walkTo(page, 4)
+  await page.getByRole('button', { name: /^Study buddy/ }).click()
+  const title = page.getByRole('heading', { level: 2 })
+  await expect(page.locator('.stage-up-pop')).toBeVisible()
+  await settle(page)
+  const during = (await title.boundingBox())!.y
+  await expect(page.locator('.stage-up-pop')).toHaveCount(0, { timeout: 4000 })
+  expect((await title.boundingBox())!.y).toBe(during)
 })

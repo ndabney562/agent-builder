@@ -41,6 +41,21 @@ describe('flow shell', () => {
   })
   afterEach(() => vi.restoreAllMocks())
 
+  it('the landing shows the egg, the promise and the hatch button', () => {
+    renderAt()
+    expect(document.querySelector('.landing-egg svg[data-stage="egg"]')).not.toBeNull()
+    expect(screen.getByText('Free · about 10 minutes · lives in ChatGPT')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Hatch my helper' })).toBeInTheDocument()
+  })
+
+  it('keeps the creature, its growth and its description in one labelled region', () => {
+    renderAt(atStep5)
+    const region = screen.getByRole('region', { name: 'Your creature' })
+    expect(region.querySelector('.growth-path')).not.toBeNull()
+    expect(region.querySelector('[role="status"]')).not.toBeNull()
+    expect(region.querySelector('.creature-preview svg')).not.toBeNull()
+  })
+
   it('shows the app name, progress and a tip', () => {
     renderAt()
     expect(screen.getByText('Agent.Builder')).toBeInTheDocument()
@@ -127,7 +142,7 @@ describe('flow shell', () => {
     const user = userEvent.setup()
     renderAt()
     const before = window.history.length
-    await user.click(screen.getByRole('button', { name: 'Start' }))
+    await user.click(screen.getByRole('button', { name: 'Hatch my helper' }))
     expect(window.location.hash).toBe('#step-2')
     expect(window.history.length).toBe(before + 1)
   })
@@ -160,7 +175,7 @@ describe('step 1', () => {
     const user = userEvent.setup()
     renderAt()
     expect(screen.getByRole('heading', { name: 'Hatch your own AI helper in 10 minutes.' })).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Start' }))
+    await user.click(screen.getByRole('button', { name: 'Hatch my helper' }))
     expect(trackMock).toHaveBeenCalledWith({ name: 'started' })
     expect(screen.getByText('Step 2 of 11')).toBeInTheDocument()
   })

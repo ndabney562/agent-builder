@@ -20,6 +20,13 @@ describe('growth path', () => {
     expect(dots[2]).toHaveClass('is-current')
     expect((container.querySelector('.growth-fill') as HTMLElement).style.width).toBe('40%')
   })
+  it('fills to the stage reached, with evenly spaced dots and a stage label', () => {
+    const { container } = render(<ProgressBar step={9} stage="kid" />)
+    expect((container.querySelector('.growth-fill') as HTMLElement).style.width).toBe('60%')
+    const lefts = [...container.querySelectorAll<HTMLElement>('.growth-dot')].map((d) => d.style.left)
+    expect(lefts).toEqual(['0%', '20%', '40%', '60%', '80%', '100%'])
+    expect(screen.getByText('Growing a personality')).toBeInTheDocument()
+  })
   it('shows no step counter on screen, but screen readers still hear it', () => {
     render(<ProgressBar step={5} stage="sprout" />)
     expect(screen.getByText('Step 5 of 11')).toHaveClass('visually-hidden')

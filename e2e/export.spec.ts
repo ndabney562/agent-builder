@@ -22,7 +22,7 @@ function pngSize(bytes: Buffer): { width: number; height: number } {
 
 async function walkToStep10(page: Page) {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Start' }).click()
+  await page.getByRole('button', { name: 'Hatch my helper' }).click()
   await expect(progress(page, 2)).toBeVisible()
   await page.getByRole('button', { name: /^ChatGPT/ }).click()
   await expect(progress(page, 3)).toBeVisible()
