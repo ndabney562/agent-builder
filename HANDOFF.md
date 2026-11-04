@@ -23,12 +23,12 @@
   - 2026-11-04: Step 10 how-to wording fixed (Noah approved): the paste step names the ••• menu → Project settings; "Looks different?" gives the phone path (Settings → Customize ChatGPT) and the computer path (Settings → Personalization → Enable customization). Merged in PR #3 (`5b0adb7`), branch deleted.
   - 2026-11-04: Noah deleted the old test copy of the Worker in the second Cloudflare account and set GoatCounter's site domain to `agent-builder.hatchahelper.workers.dev` (Custom domain left empty).
   - 2026-11-04: Noah's iPhone run in the ChatGPT app: project made, instructions pasted, first chat answered in character. Real how-to screenshots now in `public/howto/` (cropped 720×480; the say-hi shot is the typed message, not the reply, which showed Noah's name). Step 10 copy matched to the iPhone app: menu item is "Edit instructions" (computer: Project settings); color is "if it offers one". No character counter in the iPhone Instructions box. Noah checked the GoatCounter dashboard (only whitelisted paths) and reports the friend test went well. Merged in PR #6 (`a8c7c6a`), branch deleted.
-  - 2026-11-04: Noah walked through the live site in iPhone Safari: all good.
+  - 2026-11-04: Noah walked through the live site in iPhone Safari: all good. Android Chrome walkthrough skipped: Noah has no Android phone (the emulated Playwright Android run passes).
 - **In progress:** none.
-- **Next step (exact):** [Assigned: Noah] (1) Android Chrome walkthrough of the site itself (iPhone Safari done); (2) optional VoiceOver pass; (3) on a Free ChatGPT account on a computer, paste the longest instructions and see if any limit appears. Then Task 12 can be ticked.
+- **Next step (exact):** [Assigned: Noah] (1) Android Chrome walkthrough if a friend has an Android phone (skipped for now); (2) optional VoiceOver pass; (3) on a Free ChatGPT account on a computer, paste the longest instructions and see if any limit appears. Then Task 12 can be ticked.
 - **Blockers:** Task 13 (final art) waits on ChatGPT concept sheets and Noah's pick.
 - **Last test result:** 2026-11-04 `npm run test:all` pass (Vitest 551/551, build check 2/2, Playwright 26 passed + 2 project-skipped, tsc clean); live-site Playwright 6/6.
-- **Last commit hash:** `beca00f` (merge of PR #7).
+- **Last commit hash:** `b9ed4cf` (merge of PR #8).
 - **Model + timestamp:** Claude Opus 5.5, 2026-11-04 13:00 EST.
 
 <!-- hivemind:auto -->
