@@ -34,7 +34,7 @@ The 13 tasks of `docs/superpowers/plans/2026-11-02-agent-builder-v1.md`; tick ea
 - [x] Task 9: take it home and first chat (steps 10-11)
 - [x] Task 10: PWA, phone tests, accessibility
 - [ ] Task 11: behavior-test harness (Codex) — skipped for v1
-- [ ] Task 12: hosting and launch checklist — Steps 1–2 done (`docs/launch-checklist.md`, live site); Step 3 automated part done 2026-11-04 (live Playwright, platform facts, how-to review: `docs/launch-checks-2026-11-04.md`; merged in PR #1, `2b45818`); screenshots, GoatCounter dashboard, friend test, iPhone Safari walkthrough and Free instruction limit done 2026-11-04; Android Chrome walkthrough skipped (no Android phone; emulated Playwright run passes); optional screen reader pass left (Noah)
+- [x] Task 12: hosting and launch checklist — done 2026-11-04 (`docs/launch-checklist.md`; live at https://agent-builder.drapery-21-land.workers.dev). Android Chrome walkthrough and screen reader pass skipped with Noah's OK (no Android phone; automated axe and emulated Android runs pass).
 - [x] Welcome-back screen: a new visit with saved progress asks Continue or Start over (2026-11-04)
 - [ ] Task 13: final art — skipped for v1
 

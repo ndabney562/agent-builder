@@ -29,11 +29,12 @@
   - 2026-11-04: the public URL moved to https://agent-builder.eugeneicks.workers.dev (Noah chose it). The old https://agent-builder.hatchahelper.workers.dev went down (Cloudflare 404, error 1042) because the `hatchahelper` workers.dev name belonged to the second Cloudflare account (62e4…), whose Worker Noah deleted. The auto-built Worker in account 1ed8… was always at `eugeneicks`. Live Playwright there: 16/16. Noah updates GoatCounter's site domain and re-sends the link.
   - 2026-11-04: site moved to its own Cloudflare account `33c47716…` (Noah created it; workers.dev name `drapery-21-land`). Live at https://agent-builder.drapery-21-land.workers.dev, built from `main` (`npm run build`, `npx wrangler deploy`, variables `VITE_GOATCOUNTER_CODE=noah`, `NODE_VERSION=22`). Checked live: Playwright full-flow, a11y, flow-start, smoke 20/20; manifest, service worker, icons load; GoatCounter code present; `breakCreature` stripped. Correction: account `1ed8e6d5…` was never Agent.Builder-only; it also holds `eugeneicks-leaderboard`, which is why its addresses read `eugeneicks`.
   - 2026-11-04: Noah disconnected the old account's Git build for `agent-builder` (its last deploy was the PR #12 merge). The stale copy still answers at agent-builder.eugeneicks.workers.dev; delete it only with Noah's OK.
+  - 2026-11-04: Noah set GoatCounter's site domain to `agent-builder.drapery-21-land.workers.dev`. With his OK, the stale `agent-builder` Worker in old account `1ed8e6d5…` was deleted (`wrangler delete`); `eugeneicks-leaderboard` there is untouched. Task 12 ticked: Android and screen reader checks skipped with Noah's OK.
 - **In progress:** none.
-- **Next step (exact):** [Assigned: Noah] (0) GoatCounter Site domain → `agent-builder.drapery-21-land.workers.dev`; re-send the new link to friends. (1) Android Chrome walkthrough if a friend has an Android phone (skipped for now); (2) optional VoiceOver pass. Every other launch check is done; tick Task 12 when Noah says the optional ones can stay skipped.
+- **Next step (exact):** [Assigned: Noah] Re-send https://agent-builder.drapery-21-land.workers.dev to anyone with an old link. Optional later: Android Chrome walkthrough and a VoiceOver pass if someone can do them. v1 launch work is otherwise done; Task 13 (final art) is next when Noah wants it.
 - **Blockers:** Task 13 (final art) waits on ChatGPT concept sheets and Noah's pick.
 - **Last test result:** 2026-11-04 `npm run test:all` pass (Vitest 551/551, build check 2/2, Playwright 26 passed + 2 project-skipped, tsc clean); live-site Playwright 6/6.
-- **Last commit hash:** `0224556` (merge of PR #12).
+- **Last commit hash:** `0e1e51f` (merge of PR #13).
 - **Model + timestamp:** Claude Opus 5.5, 2026-11-04 13:00 EST.
 
 <!-- hivemind:auto -->
