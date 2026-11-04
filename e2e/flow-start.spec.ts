@@ -97,7 +97,7 @@ test('A new tab with saved progress asks to continue; the welcome screen passes 
   await stubCounts(tab)
   await tab.goto('/')
   await expect(tab.getByRole('heading', { name: 'Welcome back!' })).toBeVisible()
-  await expect(tab.getByText(/is waiting on step 6 of 11/)).toBeVisible()
+  await expect(tab.getByText(/Juno is growing up and waiting for you/)).toBeVisible()
   await noHorizontalScroll(tab)
   await settle(tab)
   const { violations } = await new AxeBuilder({ page: tab }).analyze()

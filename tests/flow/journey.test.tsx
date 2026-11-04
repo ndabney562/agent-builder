@@ -1,0 +1,61 @@
+import { act, cleanup, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import App from '../../src/App'
+import { ProgressBar } from '../../src/flow/ProgressBar'
+import { howFar } from '../../src/flow/WelcomeBack'
+import { STORAGE_KEY } from '../../src/state/persist'
+import { makeSetup } from '../helpers/makeSetup'
+
+vi.mock('../../src/analytics/track', () => ({ track: vi.fn(), initAnalytics: vi.fn() }))
+
+afterEach(() => cleanup())
+
+describe('growth path', () => {
+  it('lights a dot per stage reached and marks the current one', () => {
+    const { container } = render(<ProgressBar step={5} stage="sprout" />)
+    const dots = [...container.querySelectorAll('.growth-dot')]
+    expect(dots).toHaveLength(6)
+    expect(dots.map((d) => d.classList.contains('is-reached'))).toEqual([true, true, true, false, false, false])
+    expect(dots[2]).toHaveClass('is-current')
+    expect((container.querySelector('.growth-fill') as HTMLElement).style.width).toBe('40%')
+  })
+  it('shows no step counter on screen, but screen readers still hear it', () => {
+    render(<ProgressBar step={5} stage="sprout" />)
+    expect(screen.getByText('Step 5 of 11')).toHaveClass('visually-hidden')
+  })
+})
+
+describe('welcome back wording', () => {
+  it('says how far in growth words', () => {
+    expect(howFar(2)).toBe('is still in its egg, waiting for you')
+    expect(howFar(5)).toBe('has just hatched and is waiting for you')
+    expect(howFar(7)).toBe('is growing up and waiting for you')
+    expect(howFar(10)).toBe('is almost ready to go home')
+  })
+})
+
+describe('glide direction', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    window.history.replaceState(null, '', '/')
+  })
+
+  it('glides back on a back move, forward on Next, and keeps it while typing', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(makeSetup({ step: 5, furthestStep: 5, stage: 'sprout', job: 'study-buddy', name: '' })))
+    render(<App />)
+    const main = () => document.querySelector('main.step')!
+    expect(main()).toHaveAttribute('data-dir', 'forward')
+    act(() => {
+      window.history.replaceState({ step: 4 }, '', '#step-4')
+      window.dispatchEvent(new PopStateEvent('popstate', { state: { step: 4 } }))
+    })
+    expect(await screen.findByText('Step 4 of 11')).toBeInTheDocument()
+    expect(main()).toHaveAttribute('data-dir', 'back')
+    await userEvent.click(screen.getByRole('button', { name: /^Study buddy/ }))
+    expect(await screen.findByText('Step 5 of 11')).toBeInTheDocument()
+    expect(main()).toHaveAttribute('data-dir', 'forward')
+    await userEvent.type(screen.getByRole('textbox'), 'Pip')
+    expect(main()).toHaveAttribute('data-dir', 'forward')
+  })
+})

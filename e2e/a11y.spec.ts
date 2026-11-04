@@ -37,6 +37,7 @@ test('reduced motion stops the creature bounce', async ({ page }) => {
   expect(await animationNames(page, '.creature-preview .creature-bob')).toEqual(['none'])
   // Steps appear without the slide-in, and parts without the fade.
   expect(await animationNames(page, '.step > *')).toEqual(['none'])
+  expect(await page.evaluate<string>("getComputedStyle(document.querySelector('.growth-fill')).transitionDuration")).toBe('0s')
   expect(new Set(await animationNames(page, '.creature-preview .creature-in'))).toEqual(new Set(['none']))
 
   // The eggs on step 3 hold still too.

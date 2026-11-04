@@ -99,9 +99,20 @@ body { background: var(--paper); overflow-wrap: anywhere; }
   cursor: pointer;
 }
 
-.progress-text { margin: 0 0 6px; font-size: 0.9rem; color: var(--muted); }
-.progress-track { height: 8px; border-radius: 999px; background: var(--line); overflow: hidden; }
-.progress-fill { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+/* Growth path: a line that fills as you go, with a dot per creature stage. */
+.growth-path { position: relative; height: 18px; margin: 4px 9px 0; }
+.growth-path::before, .growth-fill {
+  content: ''; position: absolute; left: 0; top: 7px; height: 4px; border-radius: 999px;
+}
+.growth-path::before { right: 0; background: var(--line); }
+.growth-fill { background: var(--accent); transition: width 0.6s ease; }
+.growth-dot {
+  position: absolute; top: 2px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%;
+  background: var(--card); border: 3px solid var(--line); box-sizing: border-box;
+  transition: background-color 0.4s ease, border-color 0.4s ease, transform 0.4s ease;
+}
+.growth-dot.is-reached { background: var(--accent); border-color: var(--accent); }
+.growth-dot.is-current { transform: scale(1.35); }
 
 .save-note {
   margin: 0;
@@ -253,15 +264,22 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 }
 .tip p { margin: 0; }
 
-/* Each step slides in gently instead of snapping into place. */
-.step > * { animation: step-in 0.35s ease-out; }
+/* Each step glides in from the side it comes from, under the creature, instead of snapping. */
+/* Clip the glide so it never adds sideways scroll; clip (unlike hidden) makes no scroll box. */
+.step { overflow-x: hidden; overflow-x: clip; }
+.step > * { animation: step-in 0.4s ease-out; }
+.step[data-dir="back"] > * { animation-name: step-in-back; }
 @keyframes step-in {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes step-in-back {
+  from { opacity: 0; transform: translateX(-28px); }
   to { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-up-pop, .egg-btn .egg-art, .egg-crack, .progress-fill, .step > * {
+  .stage-up-pop, .egg-btn .egg-art, .egg-crack, .growth-fill, .growth-dot, .step > * {
     animation: none !important;
     transition: none !important;
   }

@@ -32,11 +32,12 @@
   - 2026-11-04: Noah set GoatCounter's site domain to `agent-builder.drapery-21-land.workers.dev`. With his OK, the stale `agent-builder` Worker in old account `1ed8e6d5…` was deleted (`wrangler delete`); `eugeneicks-leaderboard` there is untouched. Task 12 ticked: Android and screen reader checks skipped with Noah's OK.
   - 2026-11-04: Task 13 final art merged (PR #15, `96aa8e9`), Noah approved the look. Sticker style from concept sheet B (`art-concepts/favorite-B-sticker.png`; A kept for reference). `src/character/parts.tsx` + `poses.ts` (per-body anchors) rebuilt; `Creature.tsx` passes a face color (`faceInk`: dark on light blobs, cream on dark blobs, cyan on the robot screen). Ears/feet/tails/hands use `accent()` of the user color (green for near-white). Fallback SVGs redrawn. Not done: Gemini art review (plan Step 4), new app icon.
   - 2026-11-04: smoother flow (Noah: "more seamless, less stepwise"), branch `feat/smooth-flow`: the creature grows between stages (inline CSS transform + 0.6 s springy transition; the SVG attribute stays as fallback), parts that arrive later fade in (`.creature-in`, opacity only), each step slides in (`.step > *`, 0.35 s). All off under reduced motion. e2e `settle()` waits for one-off animations before axe scans.
+  - 2026-11-04: smoother flow merged (PR #16, `b92c397`). Then "growing journey" (Noah picked it over a chat layout and over just hiding the counter), branch `feat/growing-journey`: the "Step N of 11" text is now screen-reader-only; a growth path (line that fills plus a dot per stage, lit by `setup.stage`) replaces it. Steps glide in sideways (from the right on Next, from the left on Back; `data-dir` on `main.step`, set only when the step changes), page scroll to top is smooth, `.step` clips sideways overflow. Welcome-back says how far in growth words (`howFar()`), not step numbers.
 - **In progress:** none.
 - **Next step (exact):** [Assigned: Noah] Re-send https://agent-builder.drapery-21-land.workers.dev to anyone with an old link. Optional later: Android Chrome walkthrough and a VoiceOver pass if someone can do them. v1 launch and final art are done. Optional next: Gemini art review, new app icon from the final art.
 - **Blockers:** Task 13 (final art) waits on ChatGPT concept sheets and Noah's pick.
 - **Last test result:** 2026-11-04 `npm run test:all` pass (Vitest 551/551, build check 2/2, Playwright 26 passed + 2 project-skipped, tsc clean); live-site Playwright 6/6.
-- **Last commit hash:** `96aa8e9` (merge of PR #15, final art).
+- **Last commit hash:** `b92c397` (merge of PR #16, smoother flow).
 - **Model + timestamp:** Claude Opus 5.5, 2026-11-04 13:00 EST.
 
 <!-- hivemind:auto -->

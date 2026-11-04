@@ -25,6 +25,14 @@ function markSeen(): void {
   }
 }
 
+/** How far along, in growth words rather than step numbers. */
+export function howFar(step: number): string {
+  if (step <= 3) return 'is still in its egg, waiting for you'
+  if (step <= 5) return 'has just hatched and is waiting for you'
+  if (step <= 8) return 'is growing up and waiting for you'
+  return 'is almost ready to go home'
+}
+
 function hasProgress(s: Setup): boolean {
   return s.furthestStep > 1
 }
@@ -67,7 +75,7 @@ export function WelcomeBack({ children }: { children: ReactNode }) {
         <section className="step-welcome">
           <h2 className="step-title">Welcome back!</h2>
           <p className="step-lead">
-            {who} is waiting on step {setup.step} of 11. Pick up where you left off, or start fresh.
+            {who} {howFar(setup.step)}. Pick up where you left off, or start fresh.
           </p>
           <div className="welcome-actions">
             <button type="button" className="btn btn-primary" onClick={() => setAsking(false)}>
