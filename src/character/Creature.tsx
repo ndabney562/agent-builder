@@ -5,7 +5,7 @@ import type { Setup, Stage } from '../core/types'
 import { describeCreature } from './describe'
 import {
   ACCESSORIES, Arms, BADGE, BodyShape, Bubble, BROWS, ClosedEyes, Egg, EYES, faceInk, HEADS, MOUTHS,
-  PATTERNS, Sparkle, SPARKLE_SPOTS, TAILS,
+  PATTERNS, Shell, Sparkle, SPARKLE_SPOTS, TAILS,
 } from './parts'
 import { GROUND, POSES, type Anchor, type Pose } from './poses'
 
@@ -112,8 +112,9 @@ export function Creature({ setup, stage, id, reveal, thumb, frame }: { setup: Se
         {showFace && <At pose={pose} anchor="mouth" layer="mouth" appear><Mouth ink={ink} /></At>}
         <At pose={pose} anchor="head" layer="head"><Head color={look.color} /></At>
         {pose.arms && (
-          <g data-layer="arms" className="creature-in" transform={bodyTransform} style={bodyStyle}><Arms body={body} color={look.color} /></g>
+          <g data-layer="arms" className="creature-in" transform={bodyTransform} style={bodyStyle}><Arms body={body} color={look.color} wave={pose.wave && !thumb} /></g>
         )}
+        {pose.shell && <g data-layer="shell"><Shell /></g>}
         <At pose={pose} anchor="accessory" layer="accessory" appear><Accessory /></At>
         {atLeast(st, 'ready') && <At pose={pose} anchor="badge" layer="badge" appear><BADGE /></At>}
         {name && showNameTag && (

@@ -1,5 +1,5 @@
 import { useSetup } from '../../state/SetupContext'
-import { summarize } from '../../templates/summary'
+import { introLine, summarize } from '../../templates/summary'
 import { cleanText } from '../../core/clean'
 import { NAME_MAX } from '../../core/constants'
 import type { StepProps } from '../Flow'
@@ -11,6 +11,8 @@ export function Step07Meet({ onNext }: StepProps) {
   return (
     <section>
       <h2 className="step-title">{name ? `Meet ${name}` : 'Meet your helper'}</h2>
+      <p className="meet-intro">{introLine(setup)}</p>
+      <h3 className="field-label meet-list-title">{name ? `What ${name} will do` : 'What it will do'}</h3>
       <ul className="summary-list">
         {summarize(setup).map((b) => <li key={b}>{b}</li>)}
       </ul>

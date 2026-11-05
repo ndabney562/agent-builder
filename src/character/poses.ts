@@ -7,6 +7,10 @@ export interface Pose {
   size: number
   eyesOpen: boolean
   arms: boolean
+  /** Still sitting in its cracked shell (just hatched). */
+  shell: boolean
+  /** Waving hello (ready to go home). */
+  wave: boolean
   anchors: Record<Anchor, AnchorPoint>
 }
 export type PoseStage = Exclude<Stage, 'egg'>
@@ -56,14 +60,14 @@ function place(body: BodyType, size: number): Record<Anchor, AnchorPoint> {
 }
 
 function stages(body: BodyType): Record<PoseStage, Pose> {
-  const pose = (size: number, eyesOpen: boolean, arms: boolean): Pose =>
-    ({ size, eyesOpen, arms, anchors: place(body, size) })
+  const pose = (size: number, eyesOpen: boolean, arms: boolean, extra: Partial<Pick<Pose, 'shell' | 'wave'>> = {}): Pose =>
+    ({ size, eyesOpen, arms, shell: false, wave: false, ...extra, anchors: place(body, size) })
   return {
-    hatchling: pose(0.45, false, false),
+    hatchling: pose(0.45, false, false, { shell: true }),
     sprout: pose(0.65, true, false),
     kid: pose(0.85, true, true),
     grown: pose(1, true, true),
-    ready: pose(1, true, true),
+    ready: pose(1, true, true, { wave: true }),
   }
 }
 

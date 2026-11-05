@@ -114,24 +114,50 @@ export const PATTERNS: Record<PatternId, FC> = {
   belly: () => <ellipse cx="256" cy="398" rx="74" ry="50" fill="#ffffff" opacity="0.55" />,
 }
 
-export const Arms: FC<{ body: BodyType; color: string }> = ({ body, color }) => {
+/** `wave` raises the right arm (the viewer's right) for the Ready hello. */
+export const Arms: FC<{ body: BodyType; color: string; wave?: boolean }> = ({ body, color, wave }) => {
   const second = accent(color)
   if (body === 'blob') {
     return (
       <g fill={second} {...S}>
         <ellipse cx="122" cy="366" rx="30" ry="20" transform="rotate(-38 122 366)" />
-        <ellipse cx="390" cy="366" rx="30" ry="20" transform="rotate(38 390 366)" />
+        {wave ? (
+          <g data-wave="" className="creature-wave" style={{ transformOrigin: '378px 330px' }}>
+            <ellipse cx="404" cy="292" rx="30" ry="20" transform="rotate(-50 404 292)" />
+          </g>
+        ) : (
+          <ellipse cx="390" cy="366" rx="30" ry="20" transform="rotate(38 390 366)" />
+        )}
       </g>
     )
   }
   return (
     <g>
       <Outlined d="M192 366 L154 404" color={GREY} width={20} />
-      <Outlined d="M320 366 L358 404" color={GREY} width={20} />
-      <g fill={second} {...S}><circle cx="148" cy="412" r="18" /><circle cx="364" cy="412" r="18" /></g>
+      <g fill={second} {...S}><circle cx="148" cy="412" r="18" /></g>
+      {wave ? (
+        <g data-wave="" className="creature-wave" style={{ transformOrigin: '360px 340px' }}>
+          <Outlined d="M360 340 L398 296" color={GREY} width={20} />
+          <g fill={second} {...S}><circle cx="404" cy="288" r="18" /></g>
+        </g>
+      ) : (
+        <>
+          <Outlined d="M320 366 L358 404" color={GREY} width={20} />
+          <g fill={second} {...S}><circle cx="364" cy="412" r="18" /></g>
+        </>
+      )}
     </g>
   )
 }
+
+/** The bottom half of the egg, cracked open, that a hatchling still sits in. Full-size canvas coordinates. */
+export const Shell: FC = () => (
+  <path
+    d="M180 414 L204 432 L224 410 L246 432 L266 408 L288 432 L308 410 L332 428 Q330 474 256 476 Q182 474 180 414 Z"
+    fill={CREAM}
+    {...S}
+  />
+)
 
 // ---- Eyes (ink comes from faceInk) ----
 type Inked = FC<{ ink: string }>
