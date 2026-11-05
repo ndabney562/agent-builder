@@ -19,7 +19,7 @@ const REASONS: Array<[FeedbackReason, string]> = [
 export function Step09FirstChat(_props: StepProps) {
   const { setup, dispatch } = useSetup()
   const out = tryAssemble(setup)
-  const [worked, setWorked] = useState(false)
+  const worked = setup.worked
   const [feedback, setFeedback] = useState<'none' | 'asking-why' | 'done'>('none')
   const [confirming, setConfirming] = useState(false)
   const eraseRef = useRef<HTMLButtonElement>(null)
@@ -50,12 +50,13 @@ export function Step09FirstChat(_props: StepProps) {
           disabled={worked}
           onClick={() => {
             track({ name: 'it-worked' })
-            setWorked(true)
+            dispatch({ type: 'markWorked' })
           }}
         >
           It worked!
         </button>
         <p className="celebrate" role="status">{worked ? `Yay! ${name} is home and ready to help.` : ''}</p>
+        {worked && <p className="field-hint worked-note">This device remembers. Come back any time to copy the instructions again.</p>}
       </div>
 
       <div className="feedback">

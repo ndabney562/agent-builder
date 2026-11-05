@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { cleanText } from '../core/clean'
+import { Creature } from '../character/Creature'
+import { CreatureBoundary } from '../character/CreatureBoundary'
 import { APP_NAME, NAME_MAX } from '../core/constants'
 import type { Setup } from '../core/types'
 import { eraseAll } from '../state/persist'
@@ -26,7 +28,9 @@ function markSeen(): void {
 }
 
 /** How far along, in growth words rather than step numbers. */
-export function howFar(step: number): string {
+export function howFar(step: number, worked = false): string {
+  if (worked) return 'is home and ready to help'
+  if (step >= 9) return 'is ready to help'
   if (step <= 3) return 'is still in its egg, waiting for you'
   if (step <= 4) return 'has just hatched and is waiting for you'
   if (step <= 6) return 'is growing up and waiting for you'
@@ -73,9 +77,14 @@ export function WelcomeBack({ children }: { children: ReactNode }) {
       </header>
       <main className="step">
         <section className="step-welcome">
+          <div className="landing-egg" aria-hidden="true">
+            <CreatureBoundary body={setup.body}>
+              <Creature setup={setup} id="welcome-creature" />
+            </CreatureBoundary>
+          </div>
           <h2 className="step-title">Welcome back!</h2>
           <p className="step-lead">
-            {who} {howFar(setup.step)}. Pick up where you left off, or start fresh.
+            {who} {howFar(setup.step, setup.worked)}. Pick up where you left off, or start fresh.
           </p>
           <div className="welcome-actions">
             <button type="button" className="btn btn-primary" onClick={() => setAsking(false)}>

@@ -67,7 +67,7 @@ describe('step 5: personality', () => {
   it('tone slider to 0 stores playful, speeds the bounce and updates aria-valuetext', () => {
     renderAt(at5)
     const slider = screen.getByRole('slider', { name: /playful or serious/i })
-    expect(slider).toHaveAttribute('aria-valuetext', 'In the middle')
+    expect(slider).toHaveAttribute('aria-valuetext', 'Balanced')
     fireEvent.change(slider, { target: { value: '0' } })
     expect(saved().personality.tone).toBe('playful')
     expect(bounce()).toContain('--bounce-duration: 0.8s')
@@ -99,10 +99,10 @@ describe('step 5: personality', () => {
     expect(screen.getAllByRole('textbox')).toHaveLength(1)
   })
 
-  it('Next moves to step 6 and the stage becomes kid', async () => {
+  it('Dress Juno moves to step 6 and the stage becomes kid', async () => {
     const user = userEvent.setup()
     renderAt(at5)
-    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Dress Juno' }))
     expect(screen.getByText('Step 6 of 9')).toBeInTheDocument()
     expect(saved().stage).toBe('kid')
   })
@@ -161,7 +161,7 @@ describe('step 6: look', () => {
   it('Next moves to step 7 and the stage becomes grown', async () => {
     const user = userEvent.setup()
     renderAt(at6)
-    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Meet Juno' }))
     expect(screen.getByText('Step 7 of 9')).toBeInTheDocument()
     expect(saved().stage).toBe('grown')
     expect(screen.getByRole('status')).toHaveTextContent('Juno has a new look!')
@@ -184,7 +184,7 @@ describe('step 7: meet', () => {
   it('Next goes to step 8', async () => {
     const user = userEvent.setup()
     renderAt(at7)
-    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Take Juno home' }))
     expect(screen.getByText('Step 8 of 9')).toBeInTheDocument()
   })
 })

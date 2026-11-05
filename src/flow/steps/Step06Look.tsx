@@ -7,6 +7,7 @@ import { ACCESSORY_IDS, EYE_IDS, HEAD_PART_IDS, PATTERN_IDS, TAIL_IDS } from '..
 import type { BodyType, Look } from '../../core/types'
 import { useSetup } from '../../state/SetupContext'
 import type { StepProps } from '../Flow'
+import { nextLabel } from '../nextLabel'
 
 type PartKey = Exclude<keyof Look, 'color'>
 type Group = { key: PartKey; legend: string; options: readonly string[]; labels: Record<string, string> }
@@ -147,7 +148,7 @@ export function Step06Look({ onNext }: StepProps) {
           </>
         )}
       </div>
-      <button type="button" className="btn btn-primary" onClick={onNext}>Next</button>
+      <button type="button" className="btn btn-primary btn-next" onClick={onNext}>{nextLabel(6, setup.name)}</button>
     </section>
   )
 }

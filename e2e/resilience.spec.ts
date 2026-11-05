@@ -36,7 +36,7 @@ test('?breakCreature=1 shows the fallback picture and Next still works', async (
   await expect(fallback).toHaveAttribute('src', /\/fallback\/robot\.svg$/)
   await expect(page.locator('.creature-preview svg.creature')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Meet Juno' }).click()
   await expect(progress(page, 7)).toBeVisible()
   await expect(fallback).toBeVisible()
 })

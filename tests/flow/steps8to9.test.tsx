@@ -116,7 +116,7 @@ describe('step 8: take it home', () => {
   it('Next goes to step 9 and the stage becomes ready', async () => {
     const user = userEvent.setup()
     renderAt(at8)
-    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Say hi to Juno' }))
     expect(screen.getByText('Step 9 of 9')).toBeInTheDocument()
     expect(saved()?.stage).toBe('ready')
   })
@@ -143,6 +143,14 @@ describe('step 9: first chat', () => {
     await user.click(screen.getByRole('button', { name: 'It worked!' }))
     expect(trackMock).toHaveBeenCalledWith({ name: 'it-worked' })
     expect(screen.getByText(/Juno is home/)).toBeInTheDocument()
+    expect(saved()?.worked).toBe(true)
+  })
+
+  it('remembers It worked after a reload', () => {
+    renderAt({ ...at9, worked: true })
+    expect(screen.getByRole('button', { name: 'It worked!' })).toBeDisabled()
+    expect(screen.getByText(/Juno is home/)).toBeInTheDocument()
+    expect(screen.getByText(/This device remembers/)).toBeInTheDocument()
   })
 
   it('thumbs up counts feedback-up and thanks', async () => {

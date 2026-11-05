@@ -37,6 +37,12 @@ describe('welcome back', () => {
     expect(screen.getByRole('button', { name: 'Start over' })).toBeInTheDocument()
   })
 
+  it('shows the saved creature and says it is home once It worked was tapped', () => {
+    visitWith(makeSetup({ step: 9, furthestStep: 9, stage: 'ready', worked: true }))
+    expect(document.querySelector('svg.creature')).toHaveAttribute('data-stage', 'ready')
+    expect(screen.getByText(/Juno is home and ready to help/)).toBeInTheDocument()
+  })
+
   it('before a name is picked, it says "your creature"', () => {
     visitWith(makeSetup({ name: '', step: 4, furthestStep: 4 }))
     expect(screen.getByText(/Your creature has just hatched and is waiting for you/)).toBeInTheDocument()

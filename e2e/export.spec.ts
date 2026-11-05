@@ -29,10 +29,10 @@ async function walkToStep8(page: Page) {
   await page.getByRole('button', { name: /robot egg/i }).click()
   await expect(progress(page, 4)).toBeVisible()
   await page.getByLabel(/name/i).fill('Juno')
-  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Give it a personality' }).click()
   for (const n of [5, 6, 7]) {
     await expect(progress(page, n)).toBeVisible()
-    await page.getByRole('button', { name: 'Next' }).click()
+    await page.locator('main .btn-next').click()
   }
   await expect(progress(page, 8)).toBeVisible()
 }
@@ -69,7 +69,7 @@ test('android: picture downloads as Juno.png at 512x512, copy matches, erase wip
   expect(copied.endsWith('[general v2.0]')).toBe(true)
 
   // First chat, then start over and erase
-  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Say hi to Juno' }).click()
   await expect(progress(page, 9)).toBeVisible()
   await page.getByRole('button', { name: 'Start over and erase' }).click()
   const dialog = page.getByRole('alertdialog')
@@ -101,7 +101,7 @@ test('steps 8 and 9 have no horizontal scroll at width 360', async ({ page }) =>
   expect(await width()).toBeLessThanOrEqual(360)
   await page.getByRole('button', { name: 'Looks different?' }).click()
   expect(await width()).toBeLessThanOrEqual(360)
-  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Say hi to Juno' }).click()
   await expect(progress(page, 9)).toBeVisible()
   await page.getByRole('button', { name: "This didn't help" }).click()
   expect(await width()).toBeLessThanOrEqual(360)

@@ -3,19 +3,20 @@ import { DIRECTNESS, LENGTHS, NEVER_DO_MAX, TONES } from '../../core/constants'
 import type { Personality } from '../../core/types'
 import { useSetup } from '../../state/SetupContext'
 import type { StepProps } from '../Flow'
+import { nextLabel } from '../nextLabel'
+import { pickedLine, PREVIEW_QUESTION, sampleReply } from '../tonePreview'
 
 interface Row<K extends keyof Personality> {
   key: K
   name: string
   stops: readonly Personality[K][]
-  ends: [string, string]
   words: [string, string, string]
 }
 
 const ROWS: Row<keyof Personality>[] = [
-  { key: 'tone', name: 'Playful or serious', stops: TONES, ends: ['Playful', 'Serious'], words: ['Playful', 'In the middle', 'Serious'] },
-  { key: 'length', name: 'Brief or detailed', stops: LENGTHS, ends: ['Brief', 'Detailed'], words: ['Brief', 'In the middle', 'Detailed'] },
-  { key: 'directness', name: 'Gentle or blunt', stops: DIRECTNESS, ends: ['Gentle', 'Blunt'], words: ['Gentle', 'In the middle', 'Blunt'] },
+  { key: 'tone', name: 'Playful or serious', stops: TONES, words: ['Playful', 'Balanced', 'Serious'] },
+  { key: 'length', name: 'Brief or detailed', stops: LENGTHS, words: ['Brief', 'Medium', 'Detailed'] },
+  { key: 'directness', name: 'Gentle or blunt', stops: DIRECTNESS, words: ['Gentle', 'Honest', 'Blunt'] },
 ]
 
 function Slider({ row }: { row: Row<keyof Personality> }) {
@@ -39,9 +40,8 @@ function Slider({ row }: { row: Row<keyof Personality> }) {
           if (stop) dispatch({ type: 'setPersonality', personality: { [row.key]: stop } })
         }}
       />
-      <div className="slider-ends" aria-hidden="true">
-        <span>{row.ends[0]}</span>
-        <span>{row.ends[1]}</span>
+      <div className="slider-stops" aria-hidden="true">
+        {row.words.map((w, i) => <span key={w} className={i === value ? 'is-on' : undefined}>{w}</span>)}
       </div>
     </div>
   )
@@ -53,10 +53,16 @@ export function Step05Personality({ onNext }: StepProps) {
   return (
     <section>
       <h2 className="step-title">Pick its personality</h2>
-      <p className="step-lead">Slide each one to the spot you like. You can change this later.</p>
+      <p className="step-lead">Slide each one to the spot you like. You can change it later.</p>
       <div className="slider-list">
         {ROWS.map((r) => <Slider key={r.key} row={r} />)}
       </div>
+      <p className="picked-line">{pickedLine(setup.personality)}</p>
+      <figure className="tone-preview">
+        <figcaption className="field-hint">Example of how it might sound (not part of its instructions)</figcaption>
+        <p className="tone-q">{PREVIEW_QUESTION}</p>
+        <p className="tone-a">{sampleReply(setup.personality)}</p>
+      </figure>
       <div className="never-do">
         <label htmlFor={neverId} className="field-label">Never do this (optional)</label>
         <p className="field-hint">A line it should never cross, like "never use bad language".</p>
@@ -70,7 +76,7 @@ export function Step05Personality({ onNext }: StepProps) {
           onChange={(e) => dispatch({ type: 'setNeverDo', text: e.target.value })}
         />
       </div>
-      <button type="button" className="btn btn-primary" onClick={onNext}>Next</button>
+      <button type="button" className="btn btn-primary btn-next" onClick={onNext}>{nextLabel(5, setup.name)}</button>
     </section>
   )
 }

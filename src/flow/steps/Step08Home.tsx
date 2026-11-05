@@ -13,6 +13,7 @@ import { PictureDialog } from '../../ui/PictureDialog'
 import { pictureFileName } from '../../ui/picture'
 import { isIOS } from '../../ui/platform'
 import type { StepProps } from '../Flow'
+import { nextLabel } from '../nextLabel'
 import { tryAssemble } from '../../templates/assemble'
 import { MissingPiece } from './MissingPiece'
 
@@ -136,7 +137,7 @@ export function Step08Home({ onNext }: StepProps) {
         )}
       </div>
 
-      <button type="button" className="btn btn-primary" onClick={onNext}>Next</button>
+      <button type="button" className="btn btn-primary btn-next" onClick={onNext}>{nextLabel(8, setup.name)}</button>
 
       <div className="export-creature" hidden aria-hidden="true">
         <CreatureBoundary body={setup.body}>

@@ -28,7 +28,7 @@ async function walkToStep5(page: Page, check?: () => Promise<void>) {
   await expect(progress(page, 4)).toBeVisible()
   await page.getByLabel(/name/i).fill('Juno')
   await check?.()
-  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Give it a personality' }).click()
 
   await expect(progress(page, 5)).toBeVisible()
   await check?.()
@@ -119,7 +119,7 @@ test('Start over on the welcome screen erases and opens step 1', async ({ page, 
 
 test('the growth message floats over the creature and never moves the question', async ({ page }) => {
   await walkTo(page, 4)
-  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Give it a personality' }).click()
   await expect(page.locator('.stage-up-pop')).toContainText('Juno has a name now!')
   const title = page.getByRole('heading', { level: 2 })
   await expect(page.locator('.stage-up-pop')).toBeVisible()

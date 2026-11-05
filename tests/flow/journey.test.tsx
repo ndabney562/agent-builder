@@ -39,6 +39,8 @@ describe('welcome back wording', () => {
     expect(howFar(4)).toBe('has just hatched and is waiting for you')
     expect(howFar(6)).toBe('is growing up and waiting for you')
     expect(howFar(8)).toBe('is almost ready to go home')
+    expect(howFar(9)).toBe('is ready to help')
+    expect(howFar(9, true)).toBe('is home and ready to help')
   })
 })
 
@@ -60,7 +62,7 @@ describe('glide direction', () => {
     expect(await screen.findByText('Step 4 of 9')).toBeInTheDocument()
     expect(main()).toHaveAttribute('data-dir', 'back')
     await userEvent.type(screen.getByRole('textbox'), 'Pip')
-    await userEvent.click(screen.getByRole('button', { name: 'Next' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Give it a personality' }))
     expect(await screen.findByText('Step 5 of 9')).toBeInTheDocument()
     expect(main()).toHaveAttribute('data-dir', 'forward')
     await userEvent.type(screen.getByRole('textbox'), 'no jokes')
