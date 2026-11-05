@@ -35,4 +35,6 @@ export interface Setup {
   personality: Personality
   look: Look
   neverDo: string
+  /** Tapped "It worked!" on this device. Never inferred from reaching the last step. */
+  worked: boolean
 }

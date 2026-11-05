@@ -10,6 +10,7 @@ export type Action =
   | { type: 'setPersonality'; personality: Partial<Personality> }
   | { type: 'setLook'; look: Partial<Look> }
   | { type: 'setNeverDo'; text: string }
+  | { type: 'markWorked' }
   | { type: 'reset' }
 
 // Growth after finishing a step: egg 3 → hatchling, name 4 → sprout, personality 5 → kid,
@@ -53,6 +54,7 @@ export function reducer(state: Setup, action: Action): Setup {
       return { ...state, look }
     }
     case 'setNeverDo': return { ...state, neverDo: action.text }
+    case 'markWorked': return { ...state, worked: true }
     case 'reset': return newSetup()
   }
 }

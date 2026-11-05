@@ -29,6 +29,8 @@ const shared = {
     accessory: z.enum(ACCESSORY_IDS),
   }),
   neverDo: z.string(),
+  // Added after v2 shipped; older saves have none.
+  worked: z.boolean().default(false),
 }
 
 export const SetupSchema = z.object({ ...shared, version: z.literal(2), step, furthestStep: step })

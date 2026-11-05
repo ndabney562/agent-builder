@@ -71,14 +71,14 @@ export async function walkTo(
   await page.getByLabel(/name/i).fill(walk.name)
   await onStep?.(4)
   if (4 >= target) return
-  await page.getByRole('button', { name: 'Next' }).click()
+  await page.getByRole('button', { name: 'Give it a personality' }).click()
 
   for (const n of [5, 6, 7, 8]) {
     await expect(progress(page, n)).toBeVisible()
     if (n === 5 && walk.neverDo) await page.getByLabel('Never do this (optional)').fill(walk.neverDo)
     await onStep?.(n)
     if (n >= target) return
-    await page.getByRole('button', { name: 'Next', exact: true }).click()
+    await page.locator('main .btn-next').click()
   }
 
   await at(9)

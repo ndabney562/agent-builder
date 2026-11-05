@@ -62,6 +62,11 @@ describe('persist', () => {
     store.setItem(STORAGE_KEY, JSON.stringify({ ...makeSetup(), version: 1, step: 4, furthestStep: 5, job: null, about: {} }))
     expect(loadSetup().setup).toMatchObject({ version: 2, step: 4, furthestStep: 4 })
   })
+  it('a v2 save from before "It worked" was remembered loads with worked false', () => {
+    const { worked: _w, ...old } = makeSetup()
+    store.setItem(STORAGE_KEY, JSON.stringify(old))
+    expect(loadSetup().setup).toEqual(makeSetup({ worked: false }))
+  })
   it('eraseAll removes the key', () => {
     saveSetup(makeSetup())
     eraseAll()

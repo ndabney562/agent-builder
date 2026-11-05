@@ -3,6 +3,7 @@ import { summarize } from '../../templates/summary'
 import { cleanText } from '../../core/clean'
 import { NAME_MAX } from '../../core/constants'
 import type { StepProps } from '../Flow'
+import { nextLabel } from '../nextLabel'
 
 export function Step07Meet({ onNext }: StepProps) {
   const { setup } = useSetup()
@@ -13,7 +14,7 @@ export function Step07Meet({ onNext }: StepProps) {
       <ul className="summary-list">
         {summarize(setup).map((b) => <li key={b}>{b}</li>)}
       </ul>
-      <button type="button" className="btn btn-primary" onClick={onNext}>Next</button>
+      <button type="button" className="btn btn-primary btn-next" onClick={onNext}>{nextLabel(7, setup.name)}</button>
     </section>
   )
 }

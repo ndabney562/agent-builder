@@ -47,5 +47,6 @@ export function newSetup(): Setup {
     personality: { ...DEFAULT_PERSONALITY },
     look: { ...DEFAULT_LOOK },
     neverDo: '',
+    worked: false,
   }
 }
