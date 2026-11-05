@@ -40,6 +40,7 @@ The 13 tasks of `docs/superpowers/plans/2026-11-02-agent-builder-v1.md`; tick ea
 - [x] Smoother flow: creature grows between stages, parts fade in, steps slide in (2026-11-04)
 - [x] Growing journey: growth path instead of a step counter, steps glide in under the creature (2026-11-04)
 - [x] General helper: no job or about-you steps; the helper learns about the user by chatting (9 steps, 2026-11-04)
+- [x] Design audit polish (`docs/audit-2026-11-04.md`) batches 1-3 (2026-11-04)
 
 ## Ideas (after v1)
 - **The creature's two homes.** It treats the user's phone as its physical home and lives in a virtual landscape as its digital home. Each time the user upgrades it (each stage-up), the landscape grows with it. Needs its own design pass: what the landscape shows at each of the 5 stages, and where it sits on the 360 px screen.

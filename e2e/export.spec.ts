@@ -35,6 +35,8 @@ async function walkToStep8(page: Page) {
     await page.locator('main .btn-next').click()
   }
   await expect(progress(page, 8)).toBeVisible()
+  // Tasks open one at a time; open them all so every button is on the page.
+  await page.getByRole('button', { name: 'Show all steps' }).click()
 }
 
 test('android: picture downloads as Juno.png at 512x512, copy matches, erase wipes everything', async ({ page, context }, info) => {

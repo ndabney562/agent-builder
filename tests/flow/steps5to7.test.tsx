@@ -176,6 +176,12 @@ describe('step 7: meet', () => {
     expect(screen.getByText('Starts out knowing nothing about you, and gets to know you as you chat')).toBeInTheDocument()
   })
 
+  it('introduces itself by name', () => {
+    renderAt(at7)
+    expect(screen.getByText("Hi, I'm Juno! I can help with anything, and I'll get to know you as we chat.")).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'What Juno will do' })).toBeInTheDocument()
+  })
+
   it('does not crash with no name', () => {
     renderAt({ ...at7, name: '' })
     expect(screen.getByRole('heading', { name: 'Meet your helper' })).toBeInTheDocument()

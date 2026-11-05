@@ -28,6 +28,13 @@ body {
   0%, 100% { opacity: 0.3; }
   50% { opacity: 0.55; }
 }
+/* The Ready wave: the raised arm rocks a few times, then rests. */
+.creature-wave { animation: creature-wave 1.2s ease-in-out 3; transform-box: view-box; }
+@keyframes creature-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  75% { transform: rotate(10deg); }
+}
 /* Parts that arrive at a later stage fade in; opacity only, so the grow transform is untouched. */
 .creature-in { animation: creature-in 0.5s ease-out; }
 @keyframes creature-in {
@@ -105,7 +112,7 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 
 /* Growth path: a line that fills as you go, with a dot per creature stage. */
 .growth-path { position: relative; height: 18px; margin: 4px 9px 0; }
-.growth-label { margin: 2px 0 0; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.growth-label { margin: 2px 0 0; text-align: center; font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .growth-path::before, .growth-fill {
   content: ''; position: absolute; left: 0; top: 7px; height: 4px; border-radius: 999px;
 }
@@ -154,11 +161,11 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .creature-preview .creature { aspect-ratio: 512 / 404; }
 
 .step:focus { outline: none; }
-.step-title { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.25; }
+.step-title { margin: 0 0 8px; font-size: 1.75rem; line-height: 1.2; }
 .landing-title { font-size: 1.9rem; margin-top: 8px; text-align: center; }
 .step-landing { text-align: center; }
 .landing-egg { width: min(220px, 58vw); margin: 8px auto 0; }
-.landing-facts { margin: 12px 0 0; color: var(--muted); font-size: 0.92rem; }
+.landing-facts { margin: 12px 0 0; color: var(--muted); font-size: 0.9375rem; }
 .step-lead { margin: 0 0 16px; color: var(--muted); }
 
 .btn {
@@ -201,9 +208,9 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .card[aria-pressed='true'] { border-color: var(--accent); background: var(--soft); }
 .card:disabled { cursor: not-allowed; opacity: 0.6; }
 .card-title { font-weight: 700; }
-.card-text { font-size: 0.92rem; color: var(--muted); }
+.card-text { font-size: 0.9375rem; color: var(--muted); }
 .card-badge {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--line);
@@ -287,9 +294,13 @@ body { background: var(--paper); overflow-wrap: anywhere; }
   padding: 10px 12px;
   border-radius: 12px;
   background: var(--soft);
-  font-size: 0.92rem;
 }
 .tip p { margin: 0; }
+.tip details p { margin-top: 6px; }
+.tip summary { cursor: pointer; list-style: none; min-height: 24px; }
+.tip summary::-webkit-details-marker { display: none; }
+.tip-more { color: var(--ink); font-weight: 600; text-decoration: underline; white-space: nowrap; }
+.tip details[open] .tip-more { display: none; }
 
 /* Each step glides in a little from the side it comes from, under the creature. The shift stays
    inside the page's 16px gutter, so nothing needs clipping and focus outlines stay whole. */
@@ -315,7 +326,7 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .slider-list { display: flex; flex-direction: column; gap: 20px; margin-bottom: 20px; }
 .slider-row { display: flex; flex-direction: column; gap: 6px; }
 .slider { width: 100%; min-height: 44px; accent-color: var(--accent); }
-.slider-stops { display: grid; grid-template-columns: 1fr 1fr 1fr; color: var(--muted); font-size: 0.92rem; }
+.slider-stops { display: grid; grid-template-columns: 1fr 1fr 1fr; color: var(--muted); font-size: 0.9375rem; }
 .slider-stops span:nth-child(2) { text-align: center; }
 .slider-stops span:nth-child(3) { text-align: right; }
 .slider-stops .is-on { color: var(--ink); font-weight: 700; }
@@ -369,7 +380,7 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 /* The real radio stays for keyboards and screen readers; the picture is what you see. */
 .look-radio { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
 .look-thumb { display: block; width: 100%; max-width: 84px; }
-.look-name { font-size: 0.85rem; font-weight: 600; line-height: 1.2; }
+.look-name { font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
 .creature-thumb *, .creature-thumb { animation: none !important; transition: none !important; }
 .swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .swatch-dot { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--outline); }
@@ -377,9 +388,9 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .any-color.is-picked .color-input { border-color: var(--outline); box-shadow: 0 3px 0 var(--outline); }
 .color-input { width: 100%; min-height: 48px; padding: 2px; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); }
 
-.never-do { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 16px; padding-top: 14px; border-top: 2px dashed var(--line); }
+.never-do { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 24px; padding-top: 20px; border-top: 2px dashed var(--line); }
 .text-area { padding: 10px 12px; resize: vertical; }
-.privacy-note { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: var(--soft); font-size: 0.92rem; overflow-wrap: anywhere; }
+.privacy-note { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: var(--soft); overflow-wrap: anywhere; }
 .btn-link {
   min-height: 44px;
   border: 0;
@@ -391,6 +402,28 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 }
 .btn-secondary { background: var(--card); color: var(--ink); border: 2px solid var(--edge); }
 
+.meet-intro {
+  position: relative;
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border: 2px solid var(--outline);
+  border-radius: 16px;
+  background: var(--card);
+  font-weight: 600;
+}
+.meet-intro::before {
+  content: '';
+  position: absolute;
+  top: -9px;
+  left: 28px;
+  width: 14px;
+  height: 14px;
+  border-left: 2px solid var(--outline);
+  border-top: 2px solid var(--outline);
+  background: var(--card);
+  transform: rotate(45deg);
+}
+.meet-list-title { margin: 0 0 6px; font-size: 1rem; }
 .summary-list { margin: 0 0 16px; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
 
 /* Steps 8-9 */
@@ -408,19 +441,34 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .home-steps { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 14px; counter-reset: home; }
 .home-step {
   counter-increment: home;
-  padding: 14px;
+  padding: 4px 14px;
   border: 2px solid var(--line);
   border-radius: 14px;
   background: var(--card);
   min-width: 0;
 }
 .home-step p { margin: 0 0 10px; }
-.home-step-title { margin: 0 0 6px; font-size: 1.1rem; }
-.home-step-title::before { content: counter(home) '. '; color: var(--accent); }
+.home-step-title { margin: 0; font-size: 1.1rem; }
+.home-step-toggle {
+  display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0;
+  border: 0; background: none; font: inherit; font-weight: 700; color: var(--ink); text-align: left; cursor: pointer;
+}
+.home-step-toggle::before { content: counter(home) '. '; color: var(--accent); margin-right: 0.3em; }
+.home-step-toggle::after { content: '▸'; margin-left: auto; color: var(--muted); }
+.home-step-toggle[aria-expanded="true"]::after { content: '▾'; }
+.home-step-body { margin: 4px 0 10px; display: flex; flex-direction: column; gap: 10px; }
+.home-step-body p, .home-step-body .howto-img { margin: 0; }
+.home-step-next { align-self: flex-start; }
+.home-all { margin: 0 0 8px; }
+.howto-link { display: block; }
+.howto-note { color: var(--muted); font-size: 0.9375rem; }
 .howto-img {
   display: block;
   width: 100%;
   height: auto;
+  max-height: 200px;
+  object-fit: cover;
+  object-position: top;
   margin: 0 0 10px;
   border-radius: 10px;
   border: 1px solid var(--line);
@@ -496,4 +544,4 @@ body { background: var(--paper); overflow-wrap: anywhere; }
   .celebrate { animation: none !important; }
 }
 .help-text { margin: 4px 0 0; }
-.field-hint { margin: 0; color: var(--muted); font-size: 0.92rem; }
+.field-hint { margin: 0; color: var(--muted); }

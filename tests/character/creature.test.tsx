@@ -51,6 +51,21 @@ describe('Creature layers', () => {
   })
 })
 
+describe('stage poses', () => {
+  it.each(['blob', 'robot'] as const)('%s hatchling sits in its cracked shell, later stages do not', (body) => {
+    const at = (stage: 'hatchling' | 'sprout') => render(<Creature setup={makeSetup({ body })} stage={stage} />).container
+    expect(at('hatchling').querySelector('[data-layer="shell"]')).not.toBeNull()
+    expect(at('sprout').querySelector('[data-layer="shell"]')).toBeNull()
+  })
+  it.each(['blob', 'robot'] as const)('%s waves only when ready, and not in picker thumbnails', (body) => {
+    const wave = (stage: 'grown' | 'ready', thumb?: string) =>
+      render(<Creature setup={makeSetup({ body })} stage={stage} thumb={thumb} />).container.querySelector('[data-wave]')
+    expect(wave('ready')).not.toBeNull()
+    expect(wave('grown')).toBeNull()
+    expect(wave('ready', '0 0 512 512')).toBeNull()
+  })
+})
+
 describe('CreatureBoundary', () => {
   it('falls back to a static image', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})

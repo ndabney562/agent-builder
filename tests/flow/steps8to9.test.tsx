@@ -51,6 +51,7 @@ describe('step 8: take it home', () => {
     Object.assign(URL, { createObjectURL, revokeObjectURL })
     renderAt(at8)
     expect(document.querySelector('.creature-preview svg.creature')).toHaveAttribute('data-stage', 'grown')
+    await user.click(screen.getByRole('button', { name: 'Keep your creature' }))
     await user.click(screen.getByRole('button', { name: 'Download picture' }))
     await waitFor(() => expect(renderPngMock).toHaveBeenCalledTimes(1))
     const [svg, size] = renderPngMock.mock.calls[0]
@@ -61,8 +62,26 @@ describe('step 8: take it home', () => {
     expect(saved()?.stage).toBe('grown')
   })
 
-  it('shows the four sections in order, each with a lazy how-to picture', () => {
+  it('opens one task at a time; Next opens the following one', async () => {
+    const user = userEvent.setup()
     renderAt(at8)
+    expect(screen.getByRole('button', { name: 'Create the project' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.queryByRole('button', { name: 'Copy instructions' })).toBeNull()
+    expect(screen.getByText(/Example screens use a helper called Bob. Yours says Juno/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Next: Paste the instructions' }))
+    expect(screen.getByRole('button', { name: 'Create the project' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Copy instructions' })).toBeInTheDocument()
+    // Copy comes before the pictures in the paste task.
+    const copy = screen.getByRole('button', { name: 'Copy instructions' })
+    const pic = screen.getByRole('img', { name: /Edit instructions/ })
+    expect(copy.compareDocumentPosition(pic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    // Pictures open full size.
+    expect(pic.closest('a')).toHaveAttribute('href', expect.stringContaining('howto/open-settings.png'))
+  })
+
+  it('shows the four sections in order, each with a lazy how-to picture', async () => {
+    renderAt(at8)
+    await userEvent.click(screen.getByRole('button', { name: 'Show all steps' }))
     const headings = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(headings).toEqual(['Create the project', 'Paste the instructions', 'Say hi', 'Keep your creature'])
     expect(screen.getByText(/tap New project and name it Juno/)).toBeInTheDocument()
@@ -85,6 +104,7 @@ describe('step 8: take it home', () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     stubClipboard({ writeText })
     renderAt(at8)
+    await user.click(screen.getByRole('button', { name: 'Keep your creature' }))
     await user.click(screen.getByRole('button', { name: 'Copy everything' }))
     const text = writeText.mock.calls[0][0] as string
     const out = assemble({ ...newSetup(), ...at8 })
@@ -92,8 +112,9 @@ describe('step 8: take it home', () => {
     expect(text).toContain(out.firstUserMessage)
   })
 
-  it('paste step names the phone menu item and the computer one', () => {
+  it('paste step names the phone menu item and the computer one', async () => {
     renderAt(at8)
+    await userEvent.click(screen.getByRole('button', { name: 'Paste the instructions' }))
     expect(screen.getByText(/••• menu.*Edit instructions.*Project settings/)).toBeInTheDocument()
   })
 

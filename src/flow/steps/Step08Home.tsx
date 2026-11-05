@@ -1,4 +1,4 @@
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useId, useState, type ReactNode } from 'react'
 import { track } from '../../analytics/track'
 import { colorName } from '../../character/colorName'
 import { Creature } from '../../character/Creature'
@@ -23,8 +23,36 @@ export const PRIVACY_NOTE =
   'Heads up: what you type into ChatGPT goes to OpenAI. To keep it out of training, turn off "Improve the model for everyone" in ChatGPT Settings → Data controls. Never share passwords or account numbers.'
 const PICTURE_ERROR = "Couldn't make the picture this time. You can take a screenshot of your creature instead."
 
+/** A cropped example screen; tapping it opens the full picture. */
 function HowTo({ file, alt }: { file: string; alt: string }) {
-  return <img className="howto-img" src={`${HOWTO}${file}`} alt={alt} width={360} height={240} loading="lazy" />
+  const src = `${HOWTO}${file}`
+  return (
+    <a className="howto-link" href={src} target="_blank" rel="noreferrer" aria-label={`${alt} (opens full size)`}>
+      <img className="howto-img" src={src} alt={alt} width={360} height={240} loading="lazy" />
+    </a>
+  )
+}
+
+const TASKS = ['Create the project', 'Paste the instructions', 'Say hi', 'Keep your creature'] as const
+
+/** One task open at a time, so the page stays short; "Show all steps" opens every one. */
+function Task({ i, open, onToggle, onNext, children }: { i: number; open: boolean; onToggle: () => void; onNext?: () => void; children: ReactNode }) {
+  const bodyId = useId()
+  return (
+    <li className={`home-step${open ? ' is-open' : ''}`}>
+      <h3 className="home-step-title">
+        <button type="button" className="home-step-toggle" aria-expanded={open} aria-controls={bodyId} onClick={onToggle}>
+          {TASKS[i]}
+        </button>
+      </h3>
+      {open && (
+        <div id={bodyId} className="home-step-body">
+          {children}
+          {onNext && <button type="button" className="btn-link home-step-next" onClick={onNext}>Next: {TASKS[i + 1]}</button>}
+        </div>
+      )}
+    </li>
+  )
 }
 
 export function Step08Home({ onNext }: StepProps) {
@@ -34,6 +62,16 @@ export function Step08Home({ onNext }: StepProps) {
   const [picError, setPicError] = useState(false)
   const [iosPicture, setIosPicture] = useState<string | null>(null)
   const backupId = useId()
+  const [openTasks, setOpenTasks] = useState<ReadonlySet<number>>(() => new Set([0]))
+  const allOpen = openTasks.size === TASKS.length
+  const toggle = (i: number) => setOpenTasks((cur) => {
+    const next = new Set(cur)
+    if (next.has(i)) next.delete(i)
+    else next.add(i)
+    return next
+  })
+  const goTo = (i: number) => setOpenTasks(new Set([i]))
+  const task = (i: number) => ({ i, open: openTasks.has(i), onToggle: () => toggle(i), onNext: i < TASKS.length - 1 ? () => goTo(i + 1) : undefined })
 
   const closePicture = useCallback(() => {
     if (iosPicture) URL.revokeObjectURL(iosPicture)
@@ -74,43 +112,43 @@ export function Step08Home({ onNext }: StepProps) {
       <p className="step-lead">Four quick steps in ChatGPT. Keep this page open while you go.</p>
       <p className="privacy-note">{PRIVACY_NOTE}</p>
 
+      <button type="button" className="btn-link home-all" onClick={() => setOpenTasks(allOpen ? new Set([0]) : new Set(TASKS.keys()))}>
+        {allOpen ? 'Show one step at a time' : 'Show all steps'}
+      </button>
       <ol className="home-steps">
-        <li className="home-step">
-          <h3 className="home-step-title">Create the project</h3>
+        <Task {...task(0)}>
           <p>{`In ChatGPT, tap New project and name it ${name}. If it offers a color, pick the one closest to ${colorName(setup.look.color)}.`}</p>
           <HowTo file="create-project.png" alt="ChatGPT's New project screen with the name typed in" />
-        </li>
+          <p className="howto-note">Example screens use a helper called Bob. Yours says {name}.</p>
+        </Task>
 
-        <li className="home-step">
-          <h3 className="home-step-title">Paste the instructions</h3>
-          <p>In the project, tap the ••• menu, then Edit instructions (on a computer it's Project settings). Paste, then tap Save.</p>
-          <HowTo file="open-settings.png" alt="A ChatGPT project's ••• menu open, showing Edit instructions" />
-          <HowTo file="paste-instructions.png" alt="The project's Instructions box with the copied instructions pasted in" />
+        <Task {...task(1)}>
           <CopyButton
             text={out.instructions}
             label="Copy instructions"
             className="btn btn-primary btn-big"
             onCopied={() => track({ name: 'instructions-copied' })}
           />
-        </li>
+          <p>In the project, tap the ••• menu, then Edit instructions (on a computer it's Project settings). Paste, then tap Save.</p>
+          <HowTo file="open-settings.png" alt="A ChatGPT project's ••• menu open, showing Edit instructions" />
+          <HowTo file="paste-instructions.png" alt="The project's Instructions box with the copied instructions pasted in" />
+        </Task>
 
-        <li className="home-step">
-          <h3 className="home-step-title">Say hi</h3>
+        <Task {...task(2)}>
           <p>Start a new chat inside the project and send this first message:</p>
           <p className="first-message">{out.firstUserMessage}</p>
-          <HowTo file="say-hi.png" alt="A new chat inside the project with the first message typed in, ready to send" />
           <CopyButton text={out.firstUserMessage} label="Copy first message" className="btn btn-secondary" />
-        </li>
+          <HowTo file="say-hi.png" alt="A new chat inside the project with the first message typed in, ready to send" />
+        </Task>
 
-        <li className="home-step">
-          <h3 className="home-step-title">Keep your creature</h3>
+        <Task {...task(3)}>
           <p>{`ChatGPT can't show ${name}'s picture, so save it to your phone. Keep a copy of everything in your notes, too.`}</p>
           <div className="btn-stack">
             <button type="button" className="btn btn-secondary" onClick={() => void downloadPicture()}>Download picture</button>
             {picError && <p className="error-note" role="alert">{PICTURE_ERROR}</p>}
             <CopyButton text={buildBackup(setup, out)} label="Copy everything" className="btn btn-secondary" />
           </div>
-        </li>
+        </Task>
       </ol>
 
       <div className="looks-different">

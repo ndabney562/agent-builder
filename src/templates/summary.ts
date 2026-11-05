@@ -22,11 +22,18 @@ export function summarize(setup: Setup): string[] {
 }
 
 const STOP_WORDS = {
-  tone: { playful: 'Playful', middle: 'In the middle', serious: 'Serious' },
-  length: { brief: 'Brief', middle: 'In the middle', detailed: 'Detailed' },
-  directness: { gentle: 'Gentle', middle: 'In the middle', blunt: 'Blunt' },
+  tone: { playful: 'Playful', middle: 'Balanced', serious: 'Serious' },
+  length: { brief: 'Brief', middle: 'Medium', detailed: 'Detailed' },
+  directness: { gentle: 'Gentle', middle: 'Honest', blunt: 'Blunt' },
 } as const
 const BODY_WORDS = { blob: 'Blob', robot: 'Robot' } as const
+
+/** What the helper says about itself on the meet step, in its own voice. */
+export function introLine(setup: Setup): string {
+  const name = cleanText(setup.name, NAME_MAX)
+  const hi = name ? `Hi, I'm ${name}!` : 'Hi there!'
+  return `${hi} I can help with anything, and I'll get to know you as we chat.`
+}
 
 /** Plain-text "copy everything" backup: who it is, how it looks, then the full instructions and first message. */
 export function buildBackup(setup: Setup, out: Assembled): string {

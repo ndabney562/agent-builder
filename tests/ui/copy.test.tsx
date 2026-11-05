@@ -89,15 +89,16 @@ describe('step 8 Copy instructions', () => {
     ...newSetup(),
     app: 'chatgpt', body: 'blob', name: 'Juno', stage: 'grown', step: 8, furthestStep: 8,
   }
-  const renderAt10 = () => {
+  const renderAt10 = async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(at10))
-    return render(<App />)
+    render(<App />)
+    await userEvent.click(screen.getByRole('button', { name: 'Paste the instructions' }))
   }
 
   it('with no clipboard, shows a text box holding the instructions and "Tap and hold to copy"', async () => {
     const user = userEvent.setup()
     stubClipboard(undefined)
-    renderAt10()
+    await renderAt10()
     await user.click(screen.getByRole('button', { name: 'Copy instructions' }))
     const box = await screen.findByRole('textbox')
     expect(box).toHaveValue(assemble(at10).instructions)
@@ -108,7 +109,7 @@ describe('step 8 Copy instructions', () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     const user = userEvent.setup()
     stubClipboard({ writeText })
-    renderAt10()
+    await renderAt10()
     await user.click(screen.getByRole('button', { name: 'Copy instructions' }))
     expect(await screen.findByText('Copied!')).toBeInTheDocument()
     expect(writeText).toHaveBeenCalledWith(assemble(at10).instructions)
