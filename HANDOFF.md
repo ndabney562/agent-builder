@@ -1,7 +1,7 @@
 # Handoff: Agent.Builder
 
 - **Goal:** Plan, then build, a website where beginners hatch a creature that becomes their personal ChatGPT helper. See `PROJECT.md` and the spec.
-- **Done:**
+- **Done:** 2026-11-13 (Claude Opus 5.5, Noah approved the heavy-guard design): `npm run test:all` and `npm run test:e2e` (via `scripts/heavy.sh`, which runs them directly where heavy-guard is missing) runs through agent-rules `scripts/heavy-guard` (one heavy job on the Mac at a time, waits out load spikes up to 20 min, never skips, exit code unchanged; log `~/Library/Logs/heavy-guard.jsonl`).
   - 2026-11-02: design brainstormed and approved in chat (Claude app). Spec at `docs/superpowers/specs/2026-11-02-agent-builder-design.md`, approved by Noah 2026-11-02. Export target is ChatGPT Projects, because personal accounts can't create custom GPTs and those retire 2026-12-11.
   - 2026-11-02: local git repo created and spec committed on `main`. Implementation plan written to `docs/superpowers/plans/2026-11-02-agent-builder-v1.md` on branch `feat/v1-build`: 13 tasks. It picks Cloudflare Pages for hosting (GitHub Pages needs a paid plan for private repos) and GoatCounter for analytics.
   - 2026-11-02: private repo `ndabney562/agent-builder` created by Noah; `main` and `feat/v1-build` pushed. Noah chose **subagent-driven** execution.

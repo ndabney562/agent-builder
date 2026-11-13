@@ -9,8 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:e2e": "playwright test",
-    "test:all": "npm run test && npm run test:build && npm run test:e2e && tsc -b",
+    "test:e2e": "sh scripts/heavy.sh agentbuilder-e2e -- playwright test",
+    "test:all": "sh scripts/heavy.sh agentbuilder-test-all -- sh -c 'npm run test && npm run test:build && npm run test:e2e && tsc -b'",
     "test:build": "vitest run --config vitest.build.config.ts"
   },
   "dependencies": {
