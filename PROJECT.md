@@ -9,6 +9,7 @@ Free website where absolute beginners hatch and raise a cartoon creature that be
 - **Analytics:** GoatCounter, site code `noah` (noah.goatcounter.com), counts only.
 - **Test command:** `npm run test:all`. Against the live site: `BASE_URL=https://agent-builder.drapery-21-land.workers.dev npx playwright test e2e/full-flow.spec.ts e2e/a11y.spec.ts`
 - **Stack:** Vite + React + TypeScript, PWA, free static hosting. No server in v1.
+- **Browser support:** Baseline Widely Available; allow Newly Available and Limited Availability features when progressive enhancement or a lightweight Safari/iOS fallback is included (see skill `modern-web-guidance`).
 
 ## Scope verdict
 - Help people Noah knows first, then a business.

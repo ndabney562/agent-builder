@@ -1,7 +1,8 @@
 # Handoff: Agent.Builder
 
 - **Goal:** Plan, then build, a website where beginners hatch a creature that becomes their personal ChatGPT helper. See `PROJECT.md` and the spec.
-- **Done:** 2026-11-13 (Claude Opus 5.5, Noah approved the heavy-guard design): `npm run test:all` and `npm run test:e2e` (via `scripts/heavy.sh`, which runs them directly where heavy-guard is missing) runs through agent-rules `scripts/heavy-guard` (one heavy job on the Mac at a time, waits out load spikes up to 20 min, never skips, exit code unchanged; log `~/Library/Logs/heavy-guard.jsonl`).
+- **Done:** 2026-11-20 (Antigravity / Neon 4, branch `antigravity/modern-web-guidance`): applied `modern-web-guidance` improvements across UI, forms, and meta tags (`respect-os-text-scale` + `dark-mode` `<meta name="color-scheme" content="light" />`, `<meta name="text-scale" content="scale" />`, and `:root { color-scheme: light; }`; `dialog` + `light-dismiss-a-dialog` + `prevent-page-scroll-under-modal-dialog` + `animate-to-from-top-layer` in `src/ui/ConfirmErase.tsx`, `src/ui/PictureDialog.tsx`, and `src/styles.css`, replacing the custom `src/ui/focusTrap.ts` keydown trap (moved to `~/.Trash/`) with native `<dialog>` `showModal()`, `autoFocus`, top-layer inertness, Escape dismiss, `closedby="any"` + Safari pointer fallback on `PictureDialog`, and `@starting-style`/`allow-discrete`; `form-fields-automatically-fit-contents` `field-sizing: content` on `.text-area`). Updated `PROJECT.md` browser support policy, `tests/ui/dialogs.test.tsx`, and `e2e/export.spec.ts`.
+  - 2026-11-13 (Claude Opus 5.5, Noah approved the heavy-guard design): `npm run test:all` and `npm run test:e2e` (via `scripts/heavy.sh`, which runs them directly where heavy-guard is missing) runs through agent-rules `scripts/heavy-guard` (one heavy job on the Mac at a time, waits out load spikes up to 20 min, never skips, exit code unchanged; log `~/Library/Logs/heavy-guard.jsonl`).
   - 2026-11-02: design brainstormed and approved in chat (Claude app). Spec at `docs/superpowers/specs/2026-11-02-agent-builder-design.md`, approved by Noah 2026-11-02. Export target is ChatGPT Projects, because personal accounts can't create custom GPTs and those retire 2026-12-11.
   - 2026-11-02: local git repo created and spec committed on `main`. Implementation plan written to `docs/superpowers/plans/2026-11-02-agent-builder-v1.md` on branch `feat/v1-build`: 13 tasks. It picks Cloudflare Pages for hosting (GitHub Pages needs a paid plan for private repos) and GoatCounter for analytics.
   - 2026-11-02: private repo `ndabney562/agent-builder` created by Noah; `main` and `feat/v1-build` pushed. Noah chose **subagent-driven** execution.
@@ -41,9 +42,9 @@
 - **In progress:** none.
 - **Next step (exact):** [Noah] Try the flow on the live site and say what to change. [Gemini] Optional art and flow review (Task 13). Audit is done except #9 (job row, dropped with the general helper). [Noah] Re-send the live link to anyone with an old one.
 - **Blockers:** none.
-- **Last test result:** 2026-11-04 `npm run test:all` pass on `feat/polish-batch3b` (Vitest 281/281, build 2/2, Playwright 32 passed, tsc clean).
-- **Last commit hash:** `c538faa` (merge of PR #22, batch 3 part 2).
-- **Model + timestamp:** Claude Opus 5.5, 2026-11-04 18:10 EST.
+- **Last test result:** 2026-11-20 `npm run test:all`: Vitest 280/280, build 2/2, `tsc -b` clean, Playwright 32 passed / 2 project-gated skipped, `legacy-scan` 0 findings.
+- **Last commit hash:** see git log on `antigravity/modern-web-guidance`.
+- **Model + timestamp:** Antigravity (Neon 4), 2026-11-20 EST.
 
 <!-- hivemind:auto -->
 - **Last test result:** `Tests: \`npm run test:all\` pass (Vitest 265, build 2, Playwright 32, tsc clean).` → result unknown (2026-11-04T18:00:09-0500)

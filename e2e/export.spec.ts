@@ -70,11 +70,31 @@ test('android: picture downloads as Juno.png at 512x512, copy matches, erase wip
   expect(copied).toBe(expected)
   expect(copied.endsWith('[general v2.0]')).toBe(true)
 
-  // First chat, then start over and erase
+  // First chat, then confirm dialog Tab trap, Escape dismiss, and erase
   await page.getByRole('button', { name: 'Say hi to Juno' }).click()
   await expect(progress(page, 9)).toBeVisible()
-  await page.getByRole('button', { name: 'Start over and erase' }).click()
+  const eraseBtn = page.getByRole('button', { name: 'Start over and erase' })
+  await eraseBtn.click()
   const dialog = page.getByRole('alertdialog')
+  await expect(dialog).toBeVisible()
+  expect(await dialog.evaluate((el) => el.matches(':modal'))).toBe(true)
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeFocused()
+  if (info.project.name === 'android') {
+    await page.keyboard.press('Tab')
+    await expect(dialog.getByRole('button', { name: 'Erase everything' })).toBeFocused()
+    for (let i = 0; i < 4; i++) {
+      await page.keyboard.press('Tab')
+      const outsideFocus = await page.evaluate<boolean>(
+        "(() => { const a = document.activeElement; return Boolean(a && a !== document.body && !a.closest('dialog')) })()",
+      )
+      expect(outsideFocus).toBe(false)
+    }
+  }
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+  await expect(eraseBtn).toBeFocused()
+
+  await eraseBtn.click()
   await expect(dialog).toBeVisible()
   await dialog.getByRole('button', { name: 'Erase everything' }).click()
   await expect(progress(page, 1)).toBeVisible()
@@ -85,14 +105,22 @@ test('android: picture downloads as Juno.png at 512x512, copy matches, erase wip
 test('iphone: Download picture shows the full-screen picture with "Press and hold to save"', async ({ page }, info) => {
   test.skip(info.project.name !== 'iphone', 'iOS-only save path')
   await walkToStep8(page)
-  await page.getByRole('button', { name: 'Download picture' }).click()
+  const downloadBtn = page.getByRole('button', { name: 'Download picture' })
+  await downloadBtn.click()
   const dialog = page.getByRole('dialog')
   await expect(dialog).toBeVisible()
+  expect(await dialog.evaluate((el) => el.matches(':modal'))).toBe(true)
   await expect(dialog.getByText('Press and hold to save')).toBeVisible()
   const img = dialog.getByRole('img')
   await expect(img).toBeVisible()
   expect(await img.evaluate((el) => (el as unknown as { naturalWidth: number }).naturalWidth)).toBe(512)
   await dialog.getByRole('button', { name: 'Close' }).click()
+  await expect(dialog).toBeHidden()
+
+  // Backdrop click light-dismisses on WebKit/Safari
+  await downloadBtn.click()
+  await expect(dialog).toBeVisible()
+  await page.mouse.click(2, 2)
   await expect(dialog).toBeHidden()
 })
 
