@@ -63,6 +63,7 @@ body {
   --accent-ink: #ffffff;
   --soft: #eaf6f0;
   --warn: #fff3cd;
+  color-scheme: light;
   color: var(--ink);
   background: var(--paper);
 }
@@ -389,7 +390,15 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .color-input { width: 100%; min-height: 48px; padding: 2px; border: 2px solid var(--edge); border-radius: 12px; background: var(--card); }
 
 .never-do { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 24px; padding-top: 20px; border-top: 2px dashed var(--line); }
-.text-area { padding: 10px 12px; resize: vertical; }
+.text-area {
+  padding: 10px 12px;
+  resize: vertical;
+  field-sizing: content;
+  height: auto;
+  width: 100%;
+  min-block-size: 3lh;
+  max-block-size: 10lh;
+}
 .privacy-note { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: var(--soft); overflow-wrap: anywhere; }
 .btn-link {
   min-height: 44px;
@@ -510,38 +519,87 @@ body { background: var(--paper); overflow-wrap: anywhere; }
 .step-footer { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; }
 .btn-erase { color: #b3261e; }
 
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
+dialog.picture-dialog,
+dialog.confirm-dialog {
+  margin: auto;
+  border: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  opacity: 0;
+  transition-property: opacity, overlay, display;
+  transition-duration: .2s;
+  transition-behavior: allow-discrete;
+}
+dialog.picture-dialog[open],
+dialog.confirm-dialog[open] { opacity: 1; }
+dialog.picture-dialog:modal,
+dialog.confirm-dialog:modal { overscroll-behavior: contain; }
+dialog.picture-dialog::backdrop,
+dialog.confirm-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(20, 20, 30, 0.5);
+  opacity: 0;
+  transition-property: opacity, overlay, display;
+  transition-duration: .2s;
+  transition-behavior: allow-discrete;
+}
+dialog.picture-dialog[open]::backdrop,
+dialog.confirm-dialog[open]::backdrop { opacity: 1; }
+@starting-style {
+  dialog.picture-dialog[open],
+  dialog.confirm-dialog[open] { opacity: 0; }
+  dialog.picture-dialog[open]::backdrop,
+  dialog.confirm-dialog[open]::backdrop { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog.picture-dialog,
+  dialog.confirm-dialog {
+    transform: scale(0.96);
+    transition-property: opacity, transform, overlay, display;
+  }
+  dialog.picture-dialog[open],
+  dialog.confirm-dialog[open] { transform: scale(1); }
+  @starting-style {
+    dialog.picture-dialog[open],
+    dialog.confirm-dialog[open] { transform: scale(0.96); }
+  }
+}
+dialog.picture-dialog[open] {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 16px;
+}
+dialog.picture-dialog {
+  width: min(544px, calc(100vw - 24px));
+  max-width: 544px;
+  max-height: calc(100dvh - 24px);
   padding: 16px;
   overflow-y: auto;
+  background: var(--paper);
 }
-.picture-overlay { background: var(--paper); }
 .picture-hint { margin: 0; font-size: 1.2rem; font-weight: 700; text-align: center; }
 .picture-full { display: block; width: min(100%, 512px); height: auto; -webkit-touch-callout: default; }
-.picture-overlay .btn { max-width: 512px; }
-.confirm-overlay { background: rgba(20, 20, 30, 0.5); }
-.confirm-box {
-  width: 100%;
+.picture-dialog .btn { max-width: 512px; }
+dialog.confirm-dialog {
+  width: min(400px, calc(100vw - 32px));
   max-width: 400px;
   padding: 18px;
-  border-radius: 16px;
   background: var(--card);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 .confirm-title { margin: 0 0 8px; font-size: 1.25rem; }
-.confirm-box p { margin: 0 0 14px; }
+dialog.confirm-dialog p { margin: 0 0 14px; }
 .confirm-actions { display: flex; flex-direction: column; gap: 8px; }
 .welcome-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
 
 @media (prefers-reduced-motion: reduce) {
   .celebrate { animation: none !important; }
+  dialog.picture-dialog,
+  dialog.confirm-dialog,
+  dialog.picture-dialog::backdrop,
+  dialog.confirm-dialog::backdrop { transition-duration: .05s; }
 }
 .help-text { margin: 4px 0 0; }
 .field-hint { margin: 0; color: var(--muted); }
