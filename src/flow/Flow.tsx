@@ -117,7 +117,7 @@ export function Flow() {
             <span aria-hidden="true">←</span> Back
           </button>
         )}
-        <h1 className="app-name">{APP_NAME}</h1>
+        <h1 className="app-name" translate="no">{APP_NAME}</h1>
       </header>
       {/* One region for the creature and its growth, so nothing sits outside a landmark. */}
       <section className="creature-stage" aria-label="Your creature">

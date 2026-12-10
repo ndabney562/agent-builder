@@ -68,10 +68,12 @@ export function Step05Personality({ onNext }: StepProps) {
         <p className="field-hint">A line it should never cross, like "never use bad language".</p>
         <textarea
           id={neverId}
+          name="never-do"
+          autoComplete="off"
           className="text-input text-area"
           maxLength={NEVER_DO_MAX}
           rows={3}
-          placeholder="Anything it should never do"
+          placeholder="e.g. Never use bad language…"
           value={setup.neverDo}
           onChange={(e) => dispatch({ type: 'setNeverDo', text: e.target.value })}
         />

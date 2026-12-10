@@ -73,7 +73,7 @@ export function WelcomeBack({ children }: { children: ReactNode }) {
   return (
     <div className="flow">
       <header className="flow-header">
-        <h1 className="app-name">{APP_NAME}</h1>
+        <h1 className="app-name" translate="no">{APP_NAME}</h1>
       </header>
       <main className="step">
         <section className="step-welcome">
