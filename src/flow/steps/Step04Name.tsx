@@ -23,6 +23,7 @@ export function Step04Name({ onNext }: StepProps) {
         <label htmlFor={inputId} className="field-label">Your helper's name</label>
         <input
           id={inputId}
+          name="helper-name"
           className="text-input"
           type="text"
           maxLength={NAME_MAX}
