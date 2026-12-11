@@ -6,15 +6,13 @@
   <img alt="Agent Builder" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/families/web-apps-dark.svg" width="100%">
 </picture>
 
-<h1>Agent Builder</h1>
-
+<h2>Agent Builder</h2>
 <p><b>Interactive web app where beginners hatch and raise a custom AI creature for ChatGPT, Claude, or Gemini</b></p>
-
-<p><a href="https://agent-builder.drapery-21-land.workers.dev"><b>Open App</b></a> · <code>Cloudflare Workers · TypeScript · Web App</code></p>
-
-<p><a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
+<p><a href="https://agent-builder.drapery-21-land.workers.dev"><b>Open App</b></a> · <code>Cloudflare Workers · TypeScript · Web App</code> · <a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
 
 </div>
+
+<br/>
 
 <br/>
 
@@ -63,11 +61,16 @@ npm run test:all  # Run unit, build, Playwright e2e, and tsc checks
 
 ## Connected Projects
 
-| Project | Relationship | Links |
-|---|---|---|
-| **AI Setup Guide** | Beginner guide to setting up personal AI | [Live](https://your-ai-set-up-guide.pages.dev/) · [Repository](https://github.com/ndabney562/ai-setup-guide) |
-| **Dr. TestTube** | Interactive chemistry tutor on Cloudflare Workers | [Live](https://dr-testtube.eugeneicks.workers.dev) · [Repository](https://github.com/ndabney562/dr-testtube) |
-| **HiveMind (Phone App)** | Phone-first AI prompt router PWA | [Live](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app) |
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top"><b>AI Setup Guide</b><br/><sub>Beginner guide to setting up personal AI</sub><br/><a href="https://your-ai-set-up-guide.pages.dev/"><b>Live</b></a> · <a href="https://github.com/ndabney562/ai-setup-guide">Repository</a></td>
+    <td width="50%" valign="top"><b>Dr. TestTube</b><br/><sub>Interactive chemistry tutor on Cloudflare Workers</sub><br/><a href="https://dr-testtube.eugeneicks.workers.dev"><b>Live</b></a> · <a href="https://github.com/ndabney562/dr-testtube">Repository</a></td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><b>HiveMind (Phone App)</b><br/><sub>Phone-first AI prompt router PWA</sub><br/><a href="https://ndabney562.github.io/hivemind-app/"><b>Live</b></a> · <a href="https://github.com/ndabney562/hivemind-app">Repository</a></td>
+    <td width="50%"></td>
+  </tr>
+</table>
 
 <br/>
 
