@@ -1,13 +1,13 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/families/web-apps-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/families/web-apps-light.svg">
-  <img alt="Agent Builder" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/families/web-apps-dark.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/banners/agent-builder-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/banners/agent-builder-light.svg">
+  <img alt="Agent Builder" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/banners/agent-builder-dark.svg" width="100%">
 </picture>
 
-<h2>Agent Builder</h2>
-<p><b>Interactive web app where beginners hatch and raise a custom AI creature for ChatGPT, Claude, or Gemini</b></p>
+<br/>
+
 <p><a href="https://agent-builder.drapery-21-land.workers.dev"><b>Open App</b></a> · <code>Cloudflare Workers · TypeScript · Web App</code> · <a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
 
 </div>
@@ -59,9 +59,9 @@ npm run test:all  # Run unit, build, Playwright e2e, and tsc checks
 
 ## Connected Projects
 
-- **AI Setup Guide** — Beginner guide to setting up personal AI · [**Live**](https://your-ai-set-up-guide.pages.dev/) · [Repository](https://github.com/ndabney562/ai-setup-guide)
-- **Dr. TestTube** — Interactive chemistry tutor on Cloudflare Workers · [**Live**](https://dr-testtube.eugeneicks.workers.dev) · [Repository](https://github.com/ndabney562/dr-testtube)
 - **HiveMind (Phone App)** — Phone-first AI prompt router PWA · [**Live**](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app)
+- **Auto AI Gen** — Multi-model autonomous AI engineering control plane · [Repository](https://github.com/ndabney562/auto-ai-gen)
+- **Cozy Weighted Guide** — Editorial gift guide for weighted plush toys · [**Live**](https://ndabney562.github.io/cozy-weighted-guide/) · [Repository](https://github.com/ndabney562/cozy-weighted-guide)
 
 <br/>
 
