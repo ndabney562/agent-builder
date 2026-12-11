@@ -14,8 +14,6 @@
 
 <br/>
 
-<br/>
-
 **Live site:** [https://agent-builder.drapery-21-land.workers.dev](https://agent-builder.drapery-21-land.workers.dev)
 
 ![Stack](https://img.shields.io/badge/Stack-Vite%20%C2%B7%20React%2019%20%C2%B7%20TypeScript-2563EB?style=flat-square&labelColor=0F172A)
@@ -61,16 +59,9 @@ npm run test:all  # Run unit, build, Playwright e2e, and tsc checks
 
 ## Connected Projects
 
-<table width="100%">
-  <tr>
-    <td width="50%" valign="top"><b>AI Setup Guide</b><br/><sub>Beginner guide to setting up personal AI</sub><br/><a href="https://your-ai-set-up-guide.pages.dev/"><b>Live</b></a> · <a href="https://github.com/ndabney562/ai-setup-guide">Repository</a></td>
-    <td width="50%" valign="top"><b>Dr. TestTube</b><br/><sub>Interactive chemistry tutor on Cloudflare Workers</sub><br/><a href="https://dr-testtube.eugeneicks.workers.dev"><b>Live</b></a> · <a href="https://github.com/ndabney562/dr-testtube">Repository</a></td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top"><b>HiveMind (Phone App)</b><br/><sub>Phone-first AI prompt router PWA</sub><br/><a href="https://ndabney562.github.io/hivemind-app/"><b>Live</b></a> · <a href="https://github.com/ndabney562/hivemind-app">Repository</a></td>
-    <td width="50%"></td>
-  </tr>
-</table>
+- **AI Setup Guide** — Beginner guide to setting up personal AI · [**Live**](https://your-ai-set-up-guide.pages.dev/) · [Repository](https://github.com/ndabney562/ai-setup-guide)
+- **Dr. TestTube** — Interactive chemistry tutor on Cloudflare Workers · [**Live**](https://dr-testtube.eugeneicks.workers.dev) · [Repository](https://github.com/ndabney562/dr-testtube)
+- **HiveMind (Phone App)** — Phone-first AI prompt router PWA · [**Live**](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app)
 
 <br/>
 
