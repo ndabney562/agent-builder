@@ -8,12 +8,30 @@
 
 <br/>
 
-<p><a href="https://agent-builder.drapery-21-land.workers.dev"><b>Open App</b></a> · <code>Cloudflare Workers · TypeScript · Web App</code> · <a href="#connected-projects">Connected Projects</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
+<p><a href="https://agent-builder.drapery-21-land.workers.dev"><b>Try It Free</b></a> · <a href="#what-this-is">What This Is</a> · <a href="#how-it-works">How It Works</a> · <a href="#for-developers">For Developers</a> · <a href="https://github.com/ndabney562">← Noah Dabney</a></p>
 
 </div>
 
-> [!TIP]
-> **TL;DR:** Pick an egg, customize your creature's personality and look in 9 steps, and export ready-to-paste instructions for ChatGPT Projects—running 100% locally in your browser.
+## What This Is
+
+**Agent Builder** is a free website where anyone—even with zero tech experience—can hatch and customize their own friendly AI helper.
+
+- **Fun 9-step journey:** Pick an egg, name your creature, choose its personality, and watch it come to life.
+- **Ready for ChatGPT:** Automatically creates clear instructions you can paste straight into ChatGPT Projects.
+- **Private & instant:** Runs completely in your browser with no account required.
+
+## How It Works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-light.svg">
+  <img alt="How Agent Builder works" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-dark.svg" width="100%">
+</picture>
+
+
+<a id="for-developers"></a>
+<details>
+<summary><b>For Developers — Technical Architecture, Setup &amp; Tests</b></summary>
 
 <br/>
 
@@ -30,12 +48,6 @@ Agent Builder guides first-time users through a 9-step hatching journey—choosi
 
 ## Architecture
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-light.svg">
-  <img alt="agent-builder workflow diagram" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-dark.svg" width="100%">
-</picture>
-
 - `src/flow/`: 9-step onboarding flow (`Step01Landing`–`Step09FirstChat`), `ProgressBar`, `StageUp`, `WelcomeBack`, and step-history navigation.
 - `src/character/`: Composable SVG `Creature`, error boundary, pose/color helpers, and `exportPng.ts`.
 - `src/templates/`: Zod-validated `common.json` and `personality.json` instruction data assembled deterministically (`assemble.ts`).
@@ -49,13 +61,12 @@ npm run build     # Type-check and build production bundle
 npm run test:all  # Run unit, build, Playwright e2e, and tsc checks
 ```
 
-<br/>
+</details>
 
 ## Connected Projects
 
-- **HiveMind (Phone App)** — Phone-first AI prompt router PWA · [**Live**](https://ndabney562.github.io/hivemind-app/) · [Repository](https://github.com/ndabney562/hivemind-app)
-- **Auto AI Gen** — Multi-model autonomous AI engineering control plane · [Repository](https://github.com/ndabney562/auto-ai-gen)
-- **Cozy Weighted Guide** — Editorial gift guide for weighted plush toys · [**Live**](https://ndabney562.github.io/cozy-weighted-guide/) · [Repository](https://github.com/ndabney562/cozy-weighted-guide)
+- **HiveMind (Phone App)** — Ask Apple, Claude & ChatGPT from one iPhone screen · [**Try it**](https://ndabney562.github.io/hivemind-app/) · [About](https://github.com/ndabney562/hivemind-app)
+- **Auto AI Gen** — AI coding assistant that writes and checks code safely · [About](https://github.com/ndabney562/auto-ai-gen)
 
 <br/>
 
@@ -67,6 +78,6 @@ npm run test:all  # Run unit, build, Playwright e2e, and tsc checks
   <img alt="" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/dividers/rule-dark.svg" width="100%">
 </picture>
 
-<sub>Part of <a href="https://github.com/ndabney562">Noah Dabney (@ndabney562)</a> · Editorial Engineering Studio</sub>
+<sub><a href="https://github.com/ndabney562">Noah Dabney (@ndabney562)</a> · Brooklyn, NY</sub>
 
 </div>
