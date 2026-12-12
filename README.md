@@ -12,14 +12,10 @@
 
 </div>
 
+> [!TIP]
+> **TL;DR:** Pick an egg, customize your creature's personality and look in 9 steps, and export ready-to-paste instructions for ChatGPT Projects—running 100% locally in your browser.
+
 <br/>
-
-**Live site:** [https://agent-builder.drapery-21-land.workers.dev](https://agent-builder.drapery-21-land.workers.dev)
-
-![Stack](https://img.shields.io/badge/Stack-Vite%20%C2%B7%20React%2019%20%C2%B7%20TypeScript-2563EB?style=flat-square&labelColor=0F172A)
-![Hosting](https://img.shields.io/badge/Hosting-Cloudflare%20Workers%20(PWA)-2563EB?style=flat-square&labelColor=0F172A)
-![Tests](https://img.shields.io/badge/Tests-Vitest%20%C2%B7%20Playwright%20%C2%B7%20Axe-2563EB?style=flat-square&labelColor=0F172A)
-![Analytics](https://img.shields.io/badge/Analytics-GoatCounter%20(Counts%20Only)-2563EB?style=flat-square&labelColor=0F172A)
 
 <p align="left">
   <img src="art-concepts/favorite-B-sticker.png" width="120" alt="Agent Builder sticker-style creature concept" />
@@ -34,13 +30,11 @@ Agent Builder guides first-time users through a 9-step hatching journey—choosi
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  Flow["9-Step Flow (Step01Landing..Step09FirstChat)"] --> State["SetupContext (Reducer + Local Persistence)"]
-  State --> Creature["Creature Renderer (Parts, Poses, PNG Export)"]
-  State --> Assembler["Template Assembler (162 Personality x Body Setups)"]
-  Assembler --> Export["ChatGPT Project Instructions + First Chat"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-light.svg">
+  <img alt="agent-builder workflow diagram" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/diagrams/agent-builder-dark.svg" width="100%">
+</picture>
 
 - `src/flow/`: 9-step onboarding flow (`Step01Landing`–`Step09FirstChat`), `ProgressBar`, `StageUp`, `WelcomeBack`, and step-history navigation.
 - `src/character/`: Composable SVG `Creature`, error boundary, pose/color helpers, and `exportPng.ts`.
