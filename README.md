@@ -20,6 +20,12 @@
 - **Ready for ChatGPT:** Automatically creates clear instructions you can paste straight into ChatGPT Projects.
 - **Private & instant:** Runs completely in your browser with no account required.
 
+## Meet the Creatures
+
+<div align="center">
+  <img src="docs/screenshots/agent-builder-creatures.jpg" width="560" alt="Agent Builder 5-stage hatching creature evolution">
+</div>
+
 ## How It Works
 
 <picture>
