@@ -2,32 +2,25 @@ import { useSetup } from '../../state/SetupContext'
 import type { StepProps } from '../Flow'
 
 export function Step02App({ onNext }: StepProps) {
-  const { setup, dispatch } = useSetup()
+  const { dispatch } = useSetup()
   return (
     <section>
-      <h2 className="step-title">Where will your helper live?</h2>
-      <div className="card-list">
-        <button
-          type="button"
-          className="card"
-          aria-pressed={setup.app === 'chatgpt'}
-          onClick={() => {
-            dispatch({ type: 'setApp', app: 'chatgpt' })
-            onNext()
-          }}
-        >
-          <span className="card-title">ChatGPT</span>
-          <span className="card-text">Works with the free plan.</span>
-        </button>
-        <button type="button" className="card" disabled>
-          <span className="card-title">Claude</span>
-          <span className="card-badge">Coming soon</span>
-        </button>
-        <button type="button" className="card" disabled>
-          <span className="card-title">Gemini</span>
-          <span className="card-badge">Coming soon</span>
-        </button>
-      </div>
+      <h2 className="step-title">Your helper will live in ChatGPT</h2>
+      <p className="step-lead">It works with the free plan.</p>
+      <button
+        type="button"
+        className="btn btn-primary btn-big"
+        onClick={() => {
+          dispatch({ type: 'setApp', app: 'chatgpt' })
+          onNext()
+        }}
+      >
+        Continue with ChatGPT
+      </button>
+      <details className="help">
+        <summary>Other apps are coming</summary>
+        <p className="help-text">Claude and Gemini are coming soon. For now, your helper lives in ChatGPT.</p>
+      </details>
       <details className="help">
         <summary>No ChatGPT account yet?</summary>
         <ol>

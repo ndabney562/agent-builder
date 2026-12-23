@@ -1,0 +1,13 @@
+// Cloudflare Worker that serves the built site. Read by `wrangler deploy` (main) and `wrangler preview` (other branches).
+{
+  "name": "agent-builder",
+  // Pinned so a deploy cannot land on another account wrangler happens to be signed in to.
+  "account_id": "33c477162fffc3ea380d5de5adff2eac",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  },
+  // `wrangler preview` refuses to run without this block; it can stay empty.
+  "previews": {}
+}

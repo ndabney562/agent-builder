@@ -1,7 +1,6 @@
 import { NAME_MAX, STAGE_ORDER } from '../core/constants'
 import { cleanText } from '../core/clean'
 import type { AccessoryId, EyeId, HeadPartId, PatternId, Setup, Stage, TailId } from '../core/types'
-import { JOBS } from '../templates/schema'
 import { colorName } from './colorName'
 
 const EYES: Record<EyeId, string> = {
@@ -39,7 +38,6 @@ export function describeCreature(setup: Setup, stage: Stage): string {
   const sentences = [`A ${hatchling ? 'small ' : ''}${color} ${body} with ${joinList(parts)}${acc ? `, wearing ${acc}` : ''}.`]
   const pattern = PATTERNS[setup.look.pattern]
   if (pattern) sentences.push(pattern)
-  if (setup.job && atLeast(stage, 'sprout')) sentences.push(`It holds ${JOBS[setup.job].prop}.`)
   const name = cleanText(setup.name, NAME_MAX)
   if (name && atLeast(stage, 'kid')) sentences.push(`Its name tag says ${name}.`)
   if (stage === 'ready') sentences.push('It glows, ready to go.')

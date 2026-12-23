@@ -1,101 +1,60 @@
 import { describe, expect, it, vi } from 'vitest'
-import { BODY_TYPES, DIRECTNESS, JOB_IDS, LENGTHS, MAX_CHARS, NEVER_DO_MAX, TONES } from '../../src/core/constants'
-import { JOBS, PERSONALITY, COMMON } from '../../src/templates/schema'
+import { BODY_TYPES, DIRECTNESS, LENGTHS, MAX_CHARS, NEVER_DO_MAX, TONES } from '../../src/core/constants'
+import { PERSONALITY, COMMON } from '../../src/templates/schema'
 import { assemble, fill, MAX_NEVER_LINES } from '../../src/templates/assemble'
 import { makeSetup } from '../helpers/makeSetup'
 
-const combos = JOB_IDS.flatMap((job) =>
-  TONES.flatMap((tone) =>
-    LENGTHS.flatMap((length) =>
-      DIRECTNESS.map((directness) => ({ job, personality: { tone, length, directness } })),
-    ),
-  ),
+const combos = TONES.flatMap((tone) =>
+  LENGTHS.flatMap((length) => DIRECTNESS.map((directness) => ({ personality: { tone, length, directness } }))),
 )
-it('covers 162 setups', () => expect(combos).toHaveLength(162))
+it('covers 27 personalities', () => expect(combos).toHaveLength(27))
 
-describe.each(combos)('$job $personality.tone/$personality.length/$personality.directness', ({ job, personality }) => {
+describe.each(combos)('$personality.tone/$personality.length/$personality.directness', ({ personality }) => {
   it.each(BODY_TYPES)('%s assembles within budget', (body) => {
-    const { instructions } = assemble(makeSetup({ job, personality, body }))
+    const { instructions } = assemble(makeSetup({ personality, body }))
     expect(instructions.length).toBeLessThanOrEqual(MAX_CHARS)
     expect(instructions).not.toMatch(/\{[A-Za-z]+\}/)
-    for (const g of JOBS[job].guardrails) expect(instructions).toContain(g)
+    for (const l of COMMON.learning) expect(instructions).toContain(l)
     expect(instructions).toContain('You are an AI and can be wrong')
-    expect(instructions).toContain('Always stay in character as Juno.')
-    expect(instructions.endsWith('[jobs v1.0]')).toBe(true)
+    expect(instructions).toContain('Stay in character as Juno.')
+    expect(instructions.endsWith('[general v2.0]')).toBe(true)
   })
 })
 
-function worst(job: (typeof JOB_IDS)[number], body: (typeof BODY_TYPES)[number]) {
-  const qs = JOBS[job].aboutQuestions
-  const answers = Object.fromEntries(qs.map((q) => [q.id, 'x'.repeat(80)]))
-  const setup = makeSetup({
-    job,
-    body,
-    name: 'W'.repeat(20),
-    personality: { tone: 'playful', length: 'detailed', directness: 'blunt' },
-    about: { [job]: answers },
-    neverDo: 'n'.repeat(200),
-  })
-  return { ...assemble(setup), ids: qs.map((q) => q.id) }
-}
+const LOUD = { tone: 'playful', length: 'detailed', directness: 'blunt' } as const
 
 describe('named tests', () => {
-  const pairs = JOB_IDS.flatMap((job) => BODY_TYPES.map((body) => ({ job, body })))
-
-  it.each(pairs)('worst case stays within budget: $job $body', ({ job, body }) => {
-    const { instructions, droppedAnswerIds, ids } = worst(job, body)
+  it.each(BODY_TYPES)('worst case stays within budget: %s', (body) => {
+    const { instructions } = assemble(makeSetup({ body, name: 'W'.repeat(20), personality: LOUD, neverDo: 'n'.repeat(NEVER_DO_MAX) }))
     expect(instructions.length).toBeLessThanOrEqual(MAX_CHARS)
-    for (const g of JOBS[job].guardrails) expect(instructions).toContain(g)
-    for (const u of COMMON.universal) expect(instructions).toContain(u.replace('{name}', 'W'.repeat(20)))
-    expect(instructions).toContain('n'.repeat(200))
-    expect(instructions.endsWith('[jobs v1.0]')).toBe(true)
-    // dropped ids are a suffix of the question list
-    expect(droppedAnswerIds).toEqual(ids.slice(ids.length - droppedAnswerIds.length))
-    // exactly the dropped ids are absent
-    const labels = JOBS[job].aboutQuestions
-    for (const q of labels) {
-      const present = instructions.includes(`- ${q.label}: `)
-      expect(present).toBe(!droppedAnswerIds.includes(q.id))
-    }
-  })
-
-  it('worst case drops something for at least one job', () => {
-    const any = pairs.some(({ job, body }) => worst(job, body).droppedAnswerIds.length > 0)
-    expect(any).toBe(true)
+    for (const r of COMMON.rules) expect(instructions).toContain(r.replace('{name}', 'W'.repeat(20)))
+    expect(instructions).toContain('n'.repeat(NEVER_DO_MAX))
   })
 
   it('fixed parts leave room for never-do', () => {
-    for (const job of JOB_IDS) for (const body of BODY_TYPES) {
-      const { instructions } = assemble(
-        makeSetup({ job, body, name: 'W'.repeat(20), personality: { tone: 'playful', length: 'detailed', directness: 'blunt' } }),
-      )
+    for (const body of BODY_TYPES) {
+      const { instructions } = assemble(makeSetup({ body, name: 'W'.repeat(20), personality: LOUD }))
       const bound = MAX_CHARS - (NEVER_DO_MAX + COMMON.labels.neverDo.length + MAX_NEVER_LINES * 3 + 2)
       expect(instructions.length).toBeLessThanOrEqual(bound)
     }
   })
 
   it('many short never-do lines stay within budget', () => {
-    for (const job of JOB_IDS) for (const body of BODY_TYPES) {
-      const about = { [job]: Object.fromEntries(JOBS[job].aboutQuestions.map((q) => [q.id, 'x'.repeat(80)])) }
+    for (const body of BODY_TYPES) {
       const { instructions } = assemble(
-        makeSetup({ job, body, name: 'W'.repeat(20), about, neverDo: Array(100).fill('n').join('\n'),
-          personality: { tone: 'playful', length: 'detailed', directness: 'blunt' } }),
+        makeSetup({ body, name: 'W'.repeat(20), neverDo: Array(100).fill('n').join('\n'), personality: LOUD }),
       )
       expect(instructions.length).toBeLessThanOrEqual(MAX_CHARS)
-      for (const g of JOBS[job].guardrails) expect(instructions).toContain(g)
-      expect(instructions).toContain('Always stay in character as')
       expect(instructions).toContain('- n\n- n\n- n\n- n\n- n n')
       expect(instructions.split('\n- n').length - 1).toBe(5)
     }
   })
 
-  it('throws if instructions cannot fit even with no answers', async () => {
+  it('throws if the fixed wording grows past the budget', async () => {
     vi.resetModules()
     vi.doMock('../../src/templates/schema', async () => {
       const real = await vi.importActual<typeof import('../../src/templates/schema')>('../../src/templates/schema')
-      const JOBS = structuredClone(real.JOBS)
-      JOBS['meal-planner'].does = 'long '.repeat(400)
-      return { ...real, JOBS }
+      return { ...real, COMMON: { ...real.COMMON, does: 'long '.repeat(400) } }
     })
     const mod = await import('../../src/templates/assemble')
     expect(() => mod.assemble(makeSetup())).toThrow(/shorten/)
@@ -110,35 +69,31 @@ describe('named tests', () => {
   })
 
   it('block order', () => {
-    const job = JOBS['meal-planner']
-    const { instructions: t } = assemble(
-      makeSetup({ about: { 'meal-planner': { 'foods-to-avoid': 'nuts' } }, neverDo: 'no fish' }),
-    )
+    const { instructions: t } = assemble(makeSetup({ neverDo: 'no fish' }))
     const idx = [
       t.indexOf('You are Juno'),
-      t.indexOf(job.does),
+      t.indexOf(COMMON.does),
       t.indexOf(PERSONALITY.tone.middle),
-      t.indexOf(COMMON.labels.about),
+      t.indexOf(COMMON.labels.learning),
       t.indexOf(COMMON.labels.neverDo),
       t.indexOf(COMMON.labels.rules),
       t.indexOf('When the user first says hi'),
-      t.indexOf('[jobs v1.0]'),
+      t.indexOf('[general v2.0]'),
     ]
     expect(idx.every((i) => i >= 0)).toBe(true)
     expect([...idx].sort((a, b) => a - b)).toEqual(idx)
   })
 
-  it("uses only the current job's answers", () => {
-    const { instructions } = assemble(
-      makeSetup({ job: 'meal-planner', about: { 'study-buddy': { subject: 'ZZQ' } } }),
-    )
-    expect(instructions).not.toContain('ZZQ')
+  it('is a general assistant that learns about the user, with no job', () => {
+    const { instructions } = assemble(makeSetup())
+    expect(instructions).toContain("the user's personal assistant")
+    expect(instructions).toContain('You start out knowing nothing about the user')
+    expect(instructions).toMatch(/ask 2-3 short questions/)
+    expect(instructions).not.toMatch(/meal|study|workout/i)
   })
 
   it('user braces cannot fake a placeholder', () => {
-    const { instructions, firstUserMessage } = assemble(
-      makeSetup({ name: '{x}', neverDo: '{name} {version}', about: { 'meal-planner': { 'foods-to-avoid': '{job}' } } }),
-    )
+    const { instructions, firstUserMessage } = assemble(makeSetup({ name: '{x}', neverDo: '{name} {version}' }))
     expect(instructions).toContain('You are (x)')
     expect(instructions).not.toMatch(/\{[A-Za-z]+\}/)
     expect(firstUserMessage).toBe('Hi (x)! 👋')
@@ -160,9 +115,8 @@ describe('named tests', () => {
     expect(assemble(makeSetup()).firstUserMessage).toBe('Hi Juno! 👋')
   })
 
-  it('throws when body, job or name is missing', () => {
+  it('throws when body or name is missing', () => {
     expect(() => assemble(makeSetup({ body: null }))).toThrow()
-    expect(() => assemble(makeSetup({ job: null }))).toThrow()
     expect(() => assemble(makeSetup({ name: '   ' }))).toThrow()
   })
 

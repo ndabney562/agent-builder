@@ -1,17 +1,15 @@
 import { NAME_MAX } from '../core/constants'
 import { cleanText } from '../core/clean'
 import type { Setup, Stage } from '../core/types'
-import { JOBS } from '../templates/schema'
 
 export function stageUpLine(stage: Stage, setup: Setup): string {
   const name = cleanText(setup.name, NAME_MAX) || 'Your helper'
-  const job = setup.job ? JOBS[setup.job] : null
   switch (stage) {
     case 'egg': return ''
     case 'hatchling': return 'It hatched!'
-    case 'sprout': return job ? `It found its job: ${job.title}!` : 'It found its job!'
+    case 'sprout': return `${name} has a name now!`
     case 'kid': return `${name} has a personality now!`
-    case 'grown': return job ? `${name} learned ${job.learnedLine}!` : `${name} is all grown up!`
+    case 'grown': return `${name} has a new look!`
     case 'ready': return `${name} is ready to go home!`
   }
 }

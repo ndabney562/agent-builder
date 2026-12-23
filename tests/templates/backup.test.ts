@@ -7,10 +7,8 @@ describe('buildBackup', () => {
   const setup = makeSetup({
     name: '  Juno  ',
     body: 'robot',
-    job: 'study-buddy',
     personality: { tone: 'playful', length: 'detailed', directness: 'blunt' },
     look: { eyes: 'sleepy', head: 'cat-ears', tail: 'curly', pattern: 'spots', color: '#2f6fe0', accessory: 'crown' },
-    about: { 'study-buddy': { subject: 'biology' } },
   })
   const out = assemble(setup)
   const text = buildBackup(setup, out)
@@ -29,12 +27,12 @@ describe('buildBackup', () => {
     expect(text.indexOf(out.firstUserMessage, f)).toBeGreaterThan(f)
   })
 
-  it('lists name, body, job, personality and look in words', () => {
+  it('lists name, body, personality and look in words', () => {
     const head = text.slice(0, text.indexOf('--- Instructions ---'))
     expect(head).toContain('Juno')
     expect(head).not.toContain('  Juno')
     expect(head).toMatch(/Robot/)
-    expect(head).toContain('Study buddy')
+    expect(head).not.toContain('Job')
     expect(head).toContain('Playful')
     expect(head).toContain('Detailed')
     expect(head).toContain('Blunt')

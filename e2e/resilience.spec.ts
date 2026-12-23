@@ -25,7 +25,7 @@ test('stored corrupt JSON opens the app at step 1', async ({ page }) => {
   await page.evaluate(`localStorage.setItem(${JSON.stringify(STORAGE_KEY)}, '{"version":1,"step":7,')`)
   await page.reload()
   await expect(progress(page, 1)).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hatch my helper' })).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -36,7 +36,7 @@ test('?breakCreature=1 shows the fallback picture and Next still works', async (
   await expect(fallback).toHaveAttribute('src', /\/fallback\/robot\.svg$/)
   await expect(page.locator('.creature-preview svg.creature')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Next', exact: true }).click()
+  await page.getByRole('button', { name: 'Meet Juno' }).click()
   await expect(progress(page, 7)).toBeVisible()
   await expect(fallback).toBeVisible()
 })

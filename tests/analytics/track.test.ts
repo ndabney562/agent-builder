@@ -5,7 +5,6 @@ const bad = (e: unknown) => eventPath(e as CountEvent)
 
 describe('eventPath', () => {
   it('builds paths for allowed events', () => {
-    expect(eventPath({ name: 'job-picked', job: 'meal-planner' })).toBe('job-picked/meal-planner')
     expect(eventPath({ name: 'step-viewed', step: 7 })).toBe('step-viewed/7')
     expect(eventPath({ name: 'hatched', body: 'robot' })).toBe('hatched/robot')
     expect(eventPath({ name: 'feedback-down', reason: 'confusing-step' })).toBe('feedback-down/confusing-step')
@@ -13,12 +12,12 @@ describe('eventPath', () => {
       expect(eventPath({ name: n })).toBe(n)
     }
   })
-  it('accepts steps 1..11 only', () => {
-    for (let s = 1; s <= 11; s++) expect(bad({ name: 'step-viewed', step: s })).toBe(`step-viewed/${s}`)
-    for (const s of [0, 12, 1.5, -1, '7', NaN, null]) expect(bad({ name: 'step-viewed', step: s })).toBeNull()
+  it('accepts steps 1..9 only', () => {
+    for (let s = 1; s <= 9; s++) expect(bad({ name: 'step-viewed', step: s })).toBe(`step-viewed/${s}`)
+    for (const s of [0, 10, 1.5, -1, '7', NaN, null]) expect(bad({ name: 'step-viewed', step: s })).toBeNull()
   })
   it('rejects free text and unknown events', () => {
-    expect(bad({ name: 'job-picked', job: 'Juno' })).toBeNull()
+    expect(bad({ name: 'job-picked', job: 'meal-planner' })).toBeNull()
     expect(bad({ name: 'name-entered', text: 'Juno' })).toBeNull()
     expect(bad({ name: 'hatched', body: 'Juno' })).toBeNull()
     expect(bad({ name: 'feedback-down', reason: 'my dog ate it' })).toBeNull()
@@ -28,7 +27,7 @@ describe('eventPath', () => {
   it('rejects extra keys, even on value-less events', () => {
     expect(bad({ name: 'started', text: 'Juno' })).toBeNull()
     expect(bad({ name: 'feedback-up', note: 'x' })).toBeNull()
-    expect(bad({ name: 'job-picked', job: 'meal-planner', text: 'Juno' })).toBeNull()
+    expect(bad({ name: 'hatched', body: 'robot', text: 'Juno' })).toBeNull()
     expect(bad({ name: 'step-viewed', step: 3, name2: 'x' })).toBeNull()
   })
 })
@@ -42,8 +41,8 @@ describe('track', () => {
     vi.stubEnv('VITE_GOATCOUNTER_CODE', 'abc')
     const count = vi.fn()
     window.goatcounter = { count }
-    track({ name: 'job-picked', job: 'meal-planner' })
-    expect(count).toHaveBeenCalledWith({ path: 'job-picked/meal-planner', title: 'job-picked/meal-planner', event: true })
+    track({ name: 'hatched', body: 'robot' })
+    expect(count).toHaveBeenCalledWith({ path: 'hatched/robot', title: 'hatched/robot', event: true })
   })
   it('does not send invalid events', () => {
     vi.stubEnv('VITE_GOATCOUNTER_CODE', 'abc')

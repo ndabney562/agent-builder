@@ -1,5 +1,5 @@
-import { BODY_TYPES, JOB_IDS } from '../core/constants'
-import type { BodyType, JobId, StepNumber } from '../core/types'
+import { BODY_TYPES, TOTAL_STEPS } from '../core/constants'
+import type { BodyType, StepNumber } from '../core/types'
 
 export const FEEDBACK_REASONS = ['looked-different', 'confusing-step', 'didnt-act-right'] as const
 export type FeedbackReason = (typeof FEEDBACK_REASONS)[number]
@@ -8,7 +8,6 @@ export type CountEvent =
   | { name: 'started' }
   | { name: 'step-viewed'; step: StepNumber }
   | { name: 'hatched'; body: BodyType }
-  | { name: 'job-picked'; job: JobId }
   | { name: 'instructions-copied' }
   | { name: 'it-worked' }
   | { name: 'looks-different' }
@@ -43,12 +42,10 @@ export function eventPath(e: CountEvent): string | null {
   switch (name) {
     case 'step-viewed': {
       const s = rec.step
-      return typeof s === 'number' && Number.isInteger(s) && s >= 1 && s <= 11 ? `${name}/${s}` : null
+      return typeof s === 'number' && Number.isInteger(s) && s >= 1 && s <= TOTAL_STEPS ? `${name}/${s}` : null
     }
     case 'hatched':
       return isOneOf(BODY_TYPES, rec.body) ? `${name}/${rec.body}` : null
-    case 'job-picked':
-      return isOneOf(JOB_IDS, rec.job) ? `${name}/${rec.job}` : null
     case 'feedback-down':
       return isOneOf(FEEDBACK_REASONS, rec.reason) ? `${name}/${rec.reason}` : null
     default:
